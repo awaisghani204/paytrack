@@ -1,4 +1,4 @@
-@props(['name'])
+@props(['name', 'src' => null])
 
 @php
     $words = explode(' ', $name);
@@ -27,6 +27,18 @@
     $colorClass = $colors[$hash % count($colors)];
 @endphp
 
-<div {{ $attributes->merge(['class' => "flex items-center justify-center rounded-full font-semibold text-sm $colorClass"]) }} style="width: 2.25rem; height: 2.25rem;">
-    {{ $initials }}
+<div {{ $attributes->merge(['class' => 'relative inline-flex rounded-full']) }}>
+    @if($src)
+        <img
+            src="{{ $src }}"
+            alt="{{ $name }}"
+            class="rounded-full object-cover"
+            style="width: 2.25rem; height: 2.25rem;"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+        />
+    @endif
+
+    <div class="{{ $src ? 'hidden ' : '' }}flex items-center justify-center rounded-full font-semibold text-sm {{ $colorClass }}" style="width: 2.25rem; height: 2.25rem;">
+        {{ $initials }}
+    </div>
 </div>

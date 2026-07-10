@@ -10,7 +10,7 @@ class Attendance extends Model
 {
     use BelongsToCompany;
 
-    protected $fillable = ['company_id', 'employee_id', 'date', 'status'];
+    protected $fillable = ['company_id', 'employee_id', 'date', 'check_in_time', 'check_out_time', 'status'];
 
     public function employee(): BelongsTo
     {

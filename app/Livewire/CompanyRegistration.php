@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Company;
 use App\Models\Department;
+use App\Models\Designation;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -66,6 +67,13 @@ class CompanyRegistration extends Component
                     'name' => $deptName,
                 ]);
             }
+
+            // TODO: add a dedicated Designations CRUD page for company admins.
+            collect(['Intern', 'Junior', 'Associate', 'Senior', 'Team Lead', 'Manager', 'Head'])
+                ->each(fn ($title) => Designation::create([
+                    'company_id' => $company->id,
+                    'title' => $title,
+                ]));
 
             // 6. Log the user in
             Auth::login($user);

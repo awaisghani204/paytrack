@@ -25,8 +25,7 @@
                 </label>
                 <div class="flex items-center gap-2">
                     <input type="date" 
-                           wire:model="selectedDate" 
-                           x-on:change="if (@js($hasUnsavedChanges) && !confirm('You have unsaved attendance changes. Discard them and switch date?')) { $event.target.value = @js($selectedDate); return; }"
+                           wire:model.live="selectedDate" 
                            class="text-navy font-bold text-sm border-none bg-transparent p-0 focus:ring-0 cursor-pointer" />
                     <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5m-9-6h.008v.008H12v-.008zM12 15h.008v.008H12V15zm0 2.25h.008v.008H12v-.008zM9.75 15h.008v.008H9.75V15zm0 2.25h.008v.008H9.75v-.008zM7.5 15h.008v.008H7.5V15zm0 2.25h.008v.008H7.5v-.008zm6.75-4.5h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V15zm0 2.25h.008v.008h-.008v-.008zm2.25-4.5h.008v.008H16.5v-.008zm0 2.25h.008v.008H16.5V15z" />
@@ -84,7 +83,10 @@
                         <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wide text-gray-500 whitespace-nowrap">Employee</th>
                         <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wide text-gray-500 whitespace-nowrap">Employee ID</th>
                         <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wide text-gray-500 whitespace-nowrap">Department</th>
+                        <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wide text-gray-500 whitespace-nowrap">Check-in Time</th>
+                        <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wide text-gray-500 whitespace-nowrap">Checkout</th>
                         <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wide text-gray-500 whitespace-nowrap text-center">Status</th>
+                        <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wide text-gray-500 whitespace-nowrap text-center">Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -92,11 +94,10 @@
                         <tr class="hover:bg-gray-50 transition-colors">
                             <td class="py-4 px-4">
                                 <div class="flex items-center gap-3">
-                                    <x-ui.avatar :name="$employee->full_name" class="shrink-0" />
+                                    <x-ui.avatar :name="$employee->full_name" :src="$employee->profile_photo_url" class="shrink-0" />
                                     <div>
                                         <p class="font-semibold text-sm text-gray-900">{{ $employee->full_name }}</p>
-                                        <!-- TODO: a dedicated job_title field would better match the reference design -->
-                                        <p class="text-xs text-gray-500 mt-0.5">{{ $employee->department->name ?? 'Staff' }}</p>
+                                        <p class="text-xs text-gray-500 mt-0.5">{{ $employee->designation?->title ?? $employee->department?->name ?? 'Staff' }}</p>
                                     </div>
                                 </div>
                             </td>
@@ -110,40 +111,46 @@
                                     {{ $employee->department->name ?? 'Unknown' }}
                                 </span>
                             </td>
-                            <td class="py-4 px-4 text-center">
-                                @php $currentStatus = $this->statusFor($employee); @endphp
-                                
-                                @if($currentStatus === 'on_leave' && !isset($pendingChanges[$employee->id]))
-                                    <div class="inline-flex justify-center w-full">
-                                        <x-ui.badge color="gray">On Leave</x-ui.badge>
-                                    </div>
+                            <td class="py-4 px-4">
+                                @php $checkInTime = $this->checkInTimeFor($employee); @endphp
+                                @if($checkInTime)
+                                    <span class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-100">
+                                        {{ $checkInTime }}
+                                    </span>
                                 @else
-                                    <div class="inline-flex rounded-md border border-gray-200 overflow-hidden bg-white shadow-sm">
-                                        <button type="button" 
-                                                wire:click="markStatus({{ $employee->id }}, 'present')"
-                                                class="px-4 py-1.5 text-xs font-medium transition-colors border-r border-gray-200 min-w-[80px]
-                                                {{ $currentStatus === 'present' ? 'bg-[#50E3C2] text-gray-900 border-transparent shadow-[inset_0_0_0_1px_#50E3C2]' : 'text-gray-600 hover:bg-gray-50' }}">
-                                            Present
-                                        </button>
-                                        <button type="button" 
-                                                wire:click="markStatus({{ $employee->id }}, 'absent')"
-                                                class="px-4 py-1.5 text-xs font-medium transition-colors border-r border-gray-200 min-w-[80px]
-                                                {{ $currentStatus === 'absent' ? 'bg-red-500 text-white border-transparent shadow-[inset_0_0_0_1px_#ef4444]' : 'text-gray-600 hover:bg-gray-50' }}">
-                                            Absent
-                                        </button>
-                                        <button type="button" 
-                                                wire:click="markStatus({{ $employee->id }}, 'late')"
-                                                class="px-4 py-1.5 text-xs font-medium transition-colors min-w-[80px]
-                                                {{ $currentStatus === 'late' ? 'bg-gray-800 text-white border-transparent shadow-[inset_0_0_0_1px_#1f2937]' : 'text-gray-600 hover:bg-gray-50' }}">
-                                            Late
-                                        </button>
-                                    </div>
+                                    <span class="text-sm text-gray-400">—</span>
                                 @endif
+                            </td>
+                            <td class="py-4 px-4">
+                                @php $checkOutTime = $this->checkOutTimeFor($employee); @endphp
+                                @if($checkOutTime)
+                                    <span class="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-100">
+                                        {{ $checkOutTime }}
+                                    </span>
+                                @else
+                                    <span class="text-sm text-gray-400">—</span>
+                                @endif
+                            </td>
+                            <td class="py-4 px-4 text-center">
+                                @php $statusDetails = $this->statusDetailsFor($employee); @endphp
+                                <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset {{ $statusDetails['class'] }}">
+                                    {{ $statusDetails['label'] }}
+                                </span>
+                            </td>
+                            <td class="py-4 px-4 text-center">
+                                <button type="button"
+                                        wire:click="openEditModal({{ $employee->id }})"
+                                        class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-gray-300 text-gray-500 transition-colors hover:border-navy hover:text-navy"
+                                        aria-label="Edit attendance">
+                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L7.606 19.047a4.5 4.5 0 01-1.897 1.13L4 21l.823-2.592a4.5 4.5 0 011.13-1.897l10.909-10.909z" />
+                                    </svg>
+                                </button>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="py-12 text-center">
+                            <td colspan="7" class="py-12 text-center">
                                 <p class="text-sm text-gray-400">No employees found.</p>
                                 @if($search)
                                     <button wire:click="$set('search', '')" class="mt-2 text-sm text-navy hover:underline focus-visible:outline-navy">
@@ -155,17 +162,6 @@
                     @endforelse
                 </tbody>
             </table>
-            
-            <!-- Loading overlay during save to prevent multi-clicks -->
-            <div wire:loading wire:target="saveAttendance" class="absolute inset-0 bg-white/50 backdrop-blur-sm z-10 flex items-center justify-center">
-                <div class="flex items-center gap-2 px-4 py-2 bg-white rounded-full shadow-md text-sm font-medium text-navy">
-                    <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-navy" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Saving Changes...
-                </div>
-            </div>
         </div>
 
         <!-- FOOTER -->
@@ -194,7 +190,7 @@
         </div>
     </x-ui.card>
 
-    <!-- 4. SUMMARY LEGEND + ACTION BUTTONS ROW -->
+    <!-- 4. SUMMARY LEGEND -->
     <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         <!-- Left: Legend -->
         <div class="flex items-center gap-4">
@@ -211,29 +207,116 @@
                 {{ $lateCount }} Late
             </span>
         </div>
-
-        <!-- Right: Actions -->
-        <div class="flex items-center gap-3 w-full sm:w-auto">
-            <x-ui.button type="button" variant="secondary" 
-                         wire:click="cancelChanges" 
-                         class="w-full sm:w-auto disabled:opacity-50"
-                         :disabled="!$hasUnsavedChanges">
-                Cancel Changes
-            </x-ui.button>
-            
-            <x-ui.button type="button" variant="primary" 
-                         wire:click="saveAttendance" 
-                         wire:loading.attr="disabled" 
-                         wire:target="saveAttendance" 
-                         class="w-full sm:w-auto disabled:opacity-50"
-                         :disabled="!$hasUnsavedChanges">
-                <span class="inline-flex items-center gap-2">
-                    <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                    </svg>
-                    Save Attendance
-                </span>
-            </x-ui.button>
-        </div>
     </div>
+
+    @if($showEditModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
+            <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" wire:click="closeEditModal"></div>
+
+            <div class="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5">
+                <div class="flex items-start justify-between border-b border-gray-100 px-6 py-5">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gray-400">Edit Attendance</p>
+                        <h3 class="mt-1 text-xl font-semibold text-gray-900">{{ $editingEmployeeName }}</h3>
+                        <p class="mt-1 text-sm text-gray-500">Update attendance status and check-in time for {{ $selectedDate }}.</p>
+                    </div>
+                    <button type="button" wire:click="closeEditModal" class="rounded-full p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600" aria-label="Close modal">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="overflow-y-auto px-6 py-6">
+                    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+                        <div class="rounded-2xl border border-gray-100 bg-gray-50/80 p-5">
+                            <h4 class="text-sm font-semibold uppercase tracking-[0.18em] text-gray-500">Employee Info</h4>
+                            <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div>
+                                    <p class="text-xs font-medium uppercase tracking-wide text-gray-400">Employee ID</p>
+                                    <p class="mt-1 text-sm font-semibold text-gray-900">{{ $editingEmployeeCode }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium uppercase tracking-wide text-gray-400">Department</p>
+                                    <p class="mt-1 text-sm font-semibold text-gray-900">{{ $editingEmployeeDepartment }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium uppercase tracking-wide text-gray-400">Designation</p>
+                                    <p class="mt-1 text-sm font-semibold text-gray-900">{{ $editingEmployeeDesignation }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium uppercase tracking-wide text-gray-400">Join Date</p>
+                                    <p class="mt-1 text-sm font-semibold text-gray-900">{{ $editingEmployeeJoinDate }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="rounded-2xl border border-gray-100 p-5">
+                            <h4 class="text-sm font-semibold uppercase tracking-[0.18em] text-gray-500">Attendance Update</h4>
+                            <div class="mt-4 space-y-4">
+                                <div>
+                                    <label for="editingStatus" class="mb-1.5 block text-sm font-semibold text-gray-700">Status</label>
+                                    <select id="editingStatus" wire:model.live="editingStatus" class="w-full rounded-full border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 shadow-sm focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20">
+                                        <option value="">Select status</option>
+                                        <option value="present">Present</option>
+                                        <option value="absent">Absent</option>
+                                        <option value="late">Late</option>
+                                        <option value="on_leave">Leave</option>
+                                    </select>
+                                    @error('editingStatus')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div>
+                                    <label for="editingCheckInTime" class="mb-1.5 block text-sm font-semibold text-gray-700">Check-in Time</label>
+                                    <input
+                                        id="editingCheckInTime"
+                                        type="time"
+                                        wire:model.blur="editingCheckInTime"
+                                        @disabled(!in_array($editingStatus, ['present', 'late'], true))
+                                        class="w-full rounded-full border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 shadow-sm focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+                                    />
+                                    <div class="mt-1 text-xs text-gray-500">
+                                        @if(in_array($editingStatus, ['present', 'late'], true))
+                                            Confirm or adjust the check-in time.
+                                        @else
+                                            Dash shown for Absent or Leave.
+                                        @endif
+                                    </div>
+                                    @error('editingCheckInTime')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div>
+                                    <label for="editingCheckOutTime" class="mb-1.5 block text-sm font-semibold text-gray-700">Checkout</label>
+                                    <input
+                                        id="editingCheckOutTime"
+                                        type="time"
+                                        wire:model.blur="editingCheckOutTime"
+                                        @disabled(!in_array($editingStatus, ['present', 'late'], true))
+                                        class="w-full rounded-full border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 shadow-sm focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+                                    />
+                                    <div class="mt-1 text-xs text-gray-500">Optional. Add checkout time when available.</div>
+                                    @error('editingCheckOutTime')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div class="flex items-center justify-end gap-3 pt-2">
+                                    <button type="button" wire:click="closeEditModal" class="rounded-full border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:border-navy hover:text-navy">
+                                        Cancel
+                                    </button>
+                                    <button type="button" wire:click="updateAttendance" wire:loading.attr="disabled" class="rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-navy-dark disabled:opacity-70">
+                                        Update Changes
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>

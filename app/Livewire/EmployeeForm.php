@@ -5,17 +5,25 @@ namespace App\Livewire;
 use Livewire\Component;
 use App\Models\Employee;
 use App\Models\Department;
+use App\Models\Designation;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
+use Livewire\WithFileUploads;
 
 class EmployeeForm extends Component
 {
+    use WithFileUploads;
+
     public string $fullName = '';
     public string $employeeId = '';
     public ?int $departmentId = null;
+    public ?string $designationTitle = null;
     public string $joinDate = '';
     public string $monthlySalary = '';
     public string $phoneNumber = '';
     public string $cnicNumber = '';
+    public ?string $profilePhotoCropped = null;
+    public $profilePhoto = null;
     public bool $isSaving = false;
     public ?string $formError = null;
 
@@ -30,10 +38,13 @@ class EmployeeForm extends Component
             'fullName' => 'required|string|min:2|regex:/^[a-zA-Z\s]+$/',
             'employeeId' => 'required|string|unique:employees,employee_code|regex:/^EMP-\d{4}-\d{3}$/',
             'departmentId' => 'required|exists:departments,id',
+            'designationTitle' => 'nullable|string|max:255',
             'joinDate' => 'required|date|before_or_equal:today',
             'monthlySalary' => 'required|numeric|min:1',
             'phoneNumber' => 'required|regex:/^03\d{2}-?\d{7}$/',
             'cnicNumber' => 'required|regex:/^\d{5}-\d{7}-\d{1}$/|unique:employees,cnic_number',
+            'profilePhoto' => 'nullable|image|max:3072',
+            'profilePhotoCropped' => 'nullable|string',
         ];
     }
 
@@ -68,12 +79,32 @@ class EmployeeForm extends Component
         try {
             $validated = $this->validate();
 
+            $designationId = null;
+            $designationTitle = trim((string) ($validated['designationTitle'] ?? ''));
+            $profilePhotoPath = null;
+
+            if ($designationTitle !== '') {
+                $designation = Designation::firstOrCreate([
+                    'title' => $designationTitle,
+                ]);
+
+                $designationId = $designation->id;
+            }
+
+            if ($this->profilePhotoCropped) {
+                $profilePhotoPath = $this->storeCroppedImage($this->profilePhotoCropped, 'employees/photos');
+            } elseif ($this->profilePhoto) {
+                $profilePhotoPath = $this->profilePhoto->store('employees/photos', 'public');
+            }
+
             Employee::create([
                 'employee_code' => $validated['employeeId'],
                 'full_name' => $validated['fullName'],
                 // TODO: Replace with a real email input field if HR needs to set it manually
                 'email' => Str::slug($validated['fullName']) . time() . '@paytrack.test',
+                'profile_photo_path' => $profilePhotoPath,
                 'department_id' => $validated['departmentId'],
+                'designation_id' => $designationId,
                 'join_date' => $validated['joinDate'],
                 'monthly_salary' => $validated['monthlySalary'],
                 'phone_number' => $validated['phoneNumber'],
@@ -91,6 +122,26 @@ class EmployeeForm extends Component
             $this->isSaving = false;
             $this->formError = 'This Employee ID or CNIC is already registered. Please check and try again.';
         }
+    }
+
+    private function storeCroppedImage(string $dataUrl, string $directory): ?string
+    {
+        if (!preg_match('/^data:image\/(png|jpe?g|webp);base64,/', $dataUrl, $matches)) {
+            return null;
+        }
+
+        $extension = $matches[1] === 'jpeg' ? 'jpg' : $matches[1];
+        $base64 = substr($dataUrl, strpos($dataUrl, ',') + 1);
+        $binary = base64_decode($base64, true);
+
+        if ($binary === false) {
+            return null;
+        }
+
+        $path = trim($directory, '/') . '/' . Str::uuid() . '.' . $extension;
+        Storage::disk('public')->put($path, $binary);
+
+        return $path;
     }
 
     public function render()

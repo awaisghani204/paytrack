@@ -12,15 +12,18 @@ Route::middleware('guest')->group(function () {
     Route::get('/register-company', \App\Livewire\CompanyRegistration::class)->name('register.company');
 });
 
-Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified', 'no-cache'])->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'no-cache'])->group(function () {
     // Employees
     Route::view('/employees', 'employees.index')->name('employees.index');
     Route::view('/employees/create', 'employees.create')->name('employees.create');
 
     // Attendance
     Route::view('/attendance', 'attendance.index')->name('attendance.index');
+    Route::post('/attendance/mark-today', function () {
+        return redirect()->route('attendance.index');
+    })->name('attendance.mark-today');
     Route::get('/payroll', function () { return 'Payroll Stub'; })->name('payroll.index');
     Route::post('/payroll/run', function () { return back(); })->name('payroll.run');
     Route::get('/settings', function () { return 'Settings Stub'; })->name('settings.index');
@@ -28,6 +31,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 

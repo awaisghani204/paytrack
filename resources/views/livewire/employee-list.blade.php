@@ -53,7 +53,7 @@
                         <tr class="hover:bg-gray-50 transition-colors">
                             <td class="py-4 px-4">
                                 <div class="flex items-center gap-3">
-                                    <x-ui.avatar :name="$employee->full_name" class="shrink-0" />
+                                    <x-ui.avatar :name="$employee->full_name" :src="$employee->profile_photo_url" class="shrink-0" />
                                     <div>
                                         <p class="font-semibold text-sm text-gray-900">{{ $employee->full_name }}</p>
                                         <p class="text-xs text-gray-500 mt-0.5">{{ $employee->email }}</p>
@@ -82,13 +82,13 @@
                             </td>
                             <td class="py-4 px-4">
                                 <div class="flex gap-2">
-                                    <button type="button" class="text-gray-400 hover:text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy rounded" aria-label="View {{ $employee->full_name }}" title="View">
+                                    <button type="button" wire:click="openEmployeeModal({{ $employee->id }}, 'view')" class="text-gray-400 hover:text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy rounded" aria-label="View {{ $employee->full_name }}" title="View">
                                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                         </svg>
                                     </button>
-                                    <button type="button" class="text-gray-400 hover:text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy rounded" aria-label="Edit {{ $employee->full_name }}" title="Edit">
+                                    <button type="button" wire:click="openEmployeeModal({{ $employee->id }}, 'edit')" class="text-gray-400 hover:text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy rounded" aria-label="Edit {{ $employee->full_name }}" title="Edit">
                                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
                                         </svg>
@@ -203,4 +203,123 @@
             <p class="text-2xl font-bold text-gray-900">{{ $pendingApprovalsCount }} Pending</p>
         </x-ui.card>
     </div>
+
+    @if($showEmployeeModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
+            <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" wire:click="closeEmployeeModal"></div>
+
+            <div class="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5">
+                <div class="flex items-start justify-between border-b border-gray-100 px-6 py-5 sm:px-8">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gray-400">{{ $modalMode === 'edit' ? 'Edit Employee' : 'Employee Details' }}</p>
+                        <h3 class="mt-1 text-2xl font-semibold text-gray-900">{{ $fullName }}</h3>
+                        <p class="mt-1 text-sm text-gray-500">{{ $employeeCode }} · {{ $email }}</p>
+                    </div>
+                    <button type="button" wire:click="closeEmployeeModal" class="rounded-full p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600" aria-label="Close modal">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="overflow-y-auto px-6 py-6 sm:px-8 sm:py-7">
+                    @if($modalMode === 'view')
+                        <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                            <div class="rounded-2xl border border-gray-100 bg-gray-50/70 p-5">
+                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Full Name</p>
+                                <p class="mt-2 text-sm font-semibold text-gray-900">{{ $fullName }}</p>
+                            </div>
+                            <div class="rounded-2xl border border-gray-100 bg-gray-50/70 p-5">
+                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Employee ID</p>
+                                <p class="mt-2 text-sm font-semibold text-gray-900">{{ $employeeCode }}</p>
+                            </div>
+                            <div class="rounded-2xl border border-gray-100 bg-gray-50/70 p-5">
+                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Department</p>
+                                <p class="mt-2 text-sm font-semibold text-gray-900">{{ $departments->firstWhere('id', $departmentId)?->name ?? 'Unknown' }}</p>
+                            </div>
+                            <div class="rounded-2xl border border-gray-100 bg-gray-50/70 p-5">
+                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Designation</p>
+                                <p class="mt-2 text-sm font-semibold text-gray-900">{{ $designationTitle ?: '—' }}</p>
+                            </div>
+                            <div class="rounded-2xl border border-gray-100 bg-gray-50/70 p-5">
+                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Join Date</p>
+                                <p class="mt-2 text-sm font-semibold text-gray-900">{{ $joinDate ? \Carbon\Carbon::parse($joinDate)->format('d M Y') : '—' }}</p>
+                            </div>
+                            <div class="rounded-2xl border border-gray-100 bg-gray-50/70 p-5">
+                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Monthly Salary</p>
+                                <p class="mt-2 text-sm font-semibold text-gray-900">Rs. {{ number_format((float) $monthlySalary, 0) }}</p>
+                            </div>
+                            <div class="rounded-2xl border border-gray-100 bg-gray-50/70 p-5">
+                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Phone Number</p>
+                                <p class="mt-2 text-sm font-semibold text-gray-900">{{ $phoneNumber ?: '—' }}</p>
+                            </div>
+                            <div class="rounded-2xl border border-gray-100 bg-gray-50/70 p-5 xl:col-span-2">
+                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">CNIC Number</p>
+                                <p class="mt-2 text-sm font-semibold text-gray-900">{{ $cnicNumber ?: '—' }}</p>
+                            </div>
+                        </div>
+                    @else
+                        <form wire:submit.prevent="saveEmployee" class="space-y-6">
+                            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                                <div>
+                                    <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-full-name">Full Name</label>
+                                    <x-ui.input id="edit-full-name" wire:model.blur="fullName" name="fullName" />
+                                    @error('fullName') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-employee-code">Employee ID</label>
+                                    <x-ui.input id="edit-employee-code" wire:model.blur="employeeCode" name="employeeCode" />
+                                    @error('employeeCode') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-department">Department</label>
+                                    <div class="relative">
+                                        <select id="edit-department" wire:model.blur="departmentId" class="w-full appearance-none rounded-full border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 shadow-sm focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20">
+                                            <option value="">Select Department</option>
+                                            @foreach($departments as $department)
+                                                <option value="{{ $department->id }}">{{ $department->name }}</option>
+                                            @endforeach
+                                        </select>
+                                        <svg class="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+                                    </div>
+                                    @error('departmentId') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-designation">Designation</label>
+                                    <x-ui.input id="edit-designation" wire:model.blur="designationTitle" name="designationTitle" placeholder="e.g. Senior Developer" />
+                                    <p class="mt-1 text-xs text-gray-500">Type the title HR wants to assign.</p>
+                                    @error('designationTitle') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-join-date">Join Date</label>
+                                    <x-ui.input id="edit-join-date" wire:model.blur="joinDate" name="joinDate" type="date" />
+                                    @error('joinDate') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-monthly-salary">Monthly Base Salary (PKR)</label>
+                                    <x-ui.input id="edit-monthly-salary" wire:model.blur="monthlySalary" name="monthlySalary" type="text" inputmode="numeric" />
+                                    @error('monthlySalary') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-phone">Phone Number</label>
+                                    <x-ui.input id="edit-phone" wire:model.blur="phoneNumber" name="phoneNumber" type="tel" />
+                                    @error('phoneNumber') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-cnic">CNIC Number</label>
+                                    <x-ui.input id="edit-cnic" wire:model.blur="cnicNumber" name="cnicNumber" />
+                                    @error('cnicNumber') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-end gap-3 border-t border-gray-100 pt-5">
+                                <button type="button" wire:click="closeEmployeeModal" class="rounded-full border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:border-navy hover:text-navy">Cancel</button>
+                                <button type="submit" class="rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-navy-dark">Update Changes</button>
+                            </div>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
