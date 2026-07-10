@@ -55,22 +55,216 @@
             <div class="h-8 border-l border-gray-200"></div>
 
             <!-- User Block -->
-            <div class="flex items-center gap-3">
-                <div class="hidden sm:block text-right">
-                    <p class="text-sm font-semibold text-gray-900 leading-none mb-1">{{ auth()->user()->name ?? 'Guest User' }}</p>
-                    @php
-                        $role = 'User';
-                        if (auth()->check() && method_exists(auth()->user(), 'getRoleNames')) {
-                            $role = auth()->user()->getRoleNames()->first() ?? 'User';
-                        }
-                    @endphp
-                    <p class="text-xs text-gray-500 leading-none">{{ $role }}</p>
+            <div class="relative" x-data="{ profileMenuOpen: false }" @click.outside="profileMenuOpen = false">
+                <button type="button"
+                        @click="profileMenuOpen = !profileMenuOpen"
+                        class="flex items-center gap-3 rounded-full px-2 py-1 transition-colors hover:bg-gray-100"
+                        aria-label="Open profile menu"
+                        :aria-expanded="profileMenuOpen">
+                    <div class="hidden sm:block text-right">
+                        <p class="text-sm font-semibold text-gray-900 leading-none mb-1">{{ auth()->user()->name ?? 'Guest User' }}</p>
+                        @php
+                            $role = 'User';
+                            if (auth()->check() && method_exists(auth()->user(), 'getRoleNames')) {
+                                $role = auth()->user()->getRoleNames()->first() ?? 'User';
+                            }
+                        @endphp
+                        <p class="text-xs text-gray-500 leading-none">{{ $role }}</p>
+                    </div>
+                    <x-ui.avatar :name="auth()->user()->name ?? 'Guest'" :src="auth()->user()?->profile_photo_url" />
+                    <svg class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                    </svg>
+                </button>
+
+                <div x-show="profileMenuOpen"
+                     x-transition:enter="transition ease-out duration-150"
+                     x-transition:enter-start="opacity-0 translate-y-1"
+                     x-transition:enter-end="opacity-100 translate-y-0"
+                     x-transition:leave="transition ease-in duration-100"
+                     x-transition:leave-start="opacity-100 translate-y-0"
+                     x-transition:leave-end="opacity-0 translate-y-1"
+                     class="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-gray-200 bg-white p-2 shadow-lg"
+                     style="display: none;">
+                    <input type="file" id="profile-photo-local" accept="image/*" class="hidden" onchange="window.adminPhotoCropper && window.adminPhotoCropper.openFile(this.files[0]); this.value='';">
+                    <input type="file" id="profile-photo-camera" accept="image/*" capture="environment" class="hidden" onchange="window.adminPhotoCropper && window.adminPhotoCropper.openFile(this.files[0]); this.value='';">
+
+                    <button type="button" onclick="document.getElementById('profile-photo-local').click();" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100">
+                        <svg class="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5V8.25A2.25 2.25 0 015.25 6h13.5A2.25 2.25 0 0121 8.25v8.25M3 16.5A2.25 2.25 0 005.25 18.75h13.5A2.25 2.25 0 0021 16.5M3 16.5l4.5-4.5 3 3L15 10.5l6 6" />
+                        </svg>
+                        Upload From Device
+                    </button>
+                    <button type="button" onclick="document.getElementById('profile-photo-camera').click();" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100">
+                        <svg class="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5h2.1a1.5 1.5 0 001.2-.6l.9-1.2a1.5 1.5 0 011.2-.6h2.7a1.5 1.5 0 011.2.6l.9 1.2a1.5 1.5 0 001.2.6h2.1A2.25 2.25 0 0121.75 9.75v7.5A2.25 2.25 0 0119.5 19.5h-15A2.25 2.25 0 012.25 17.25v-7.5A2.25 2.25 0 014.5 7.5h2.25z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 13.5a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                        </svg>
+                        Use Camera
+                    </button>
+                    <a href="{{ route('profile.edit') }}" class="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100">
+                        <svg class="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275" />
+                        </svg>
+                        Profile Settings
+                    </a>
                 </div>
-                <x-ui.avatar :name="auth()->user()->name ?? 'Guest'" />
             </div>
+
+            <form method="POST" action="{{ route('logout') }}" id="admin-logout-form" class="hidden">
+                @csrf
+            </form>
+
+            <button
+                type="button"
+                onclick="if (confirm('Are you sure you want to log out?')) { document.getElementById('admin-logout-form').submit(); }"
+                class="group relative inline-flex items-stretch overflow-hidden rounded-[1rem] border border-rose-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+                aria-label="Logout"
+            >
+                <span class="flex items-center bg-gradient-to-br from-rose-600 to-rose-700 px-3 py-2 text-white">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-7.5A2.25 2.25 0 003.75 5.25v13.5A2.25 2.25 0 006 21h7.5a2.25 2.25 0 002.25-2.25V15" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 12h8.25m0 0-3-3m3 3-3 3" />
+                    </svg>
+                </span>
+                <span class="px-4 py-2 text-sm font-semibold tracking-wide text-slate-700 transition-colors group-hover:text-rose-700">
+                    Logout
+                </span>
+            </button>
 
             <!-- Optional right-side slot -->
             {{ $slot }}
         </div>
     </div>
 </header>
+
+<div id="adminPhotoCropModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/70 p-4">
+    <div class="w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+        <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+            <h3 class="text-lg font-semibold text-gray-900">Crop Profile Photo</h3>
+            <button type="button" onclick="window.adminPhotoCropper && window.adminPhotoCropper.close();" class="rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600" aria-label="Close">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+        <div class="space-y-4 p-5">
+            <div class="max-h-[60vh] overflow-hidden rounded-xl bg-gray-100">
+                <img id="adminCropImage" alt="Crop area" class="max-h-[60vh] w-full object-contain" />
+            </div>
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="window.adminPhotoCropper && window.adminPhotoCropper.zoom(-0.1);" class="rounded-full border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700">-</button>
+                    <input id="adminZoomRange" type="range" min="1" max="300" value="100" class="w-48" />
+                    <button type="button" onclick="window.adminPhotoCropper && window.adminPhotoCropper.zoom(0.1);" class="rounded-full border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700">+</button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.adminPhotoCropper && window.adminPhotoCropper.close();" class="rounded-full border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700">Cancel</button>
+                    <button type="button" onclick="window.adminPhotoCropper && window.adminPhotoCropper.confirm();" class="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        if (window.adminPhotoCropperBooted) {
+            return;
+        }
+        window.adminPhotoCropperBooted = true;
+
+        const ensureCropper = () => {
+            if (window.Cropper) return Promise.resolve();
+            return new Promise((resolve) => {
+                const css = document.createElement('link');
+                css.rel = 'stylesheet';
+                css.href = 'https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css';
+                document.head.appendChild(css);
+
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js';
+                script.onload = resolve;
+                document.head.appendChild(script);
+            });
+        };
+
+        const modal = document.getElementById('adminPhotoCropModal');
+        const imageEl = document.getElementById('adminCropImage');
+        const zoomRange = document.getElementById('adminZoomRange');
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+        let cropper = null;
+        let objectUrl = null;
+
+        window.adminPhotoCropper = {
+            openFile(file) {
+                if (!file) return;
+                ensureCropper().then(() => {
+                    if (objectUrl) {
+                        URL.revokeObjectURL(objectUrl);
+                    }
+                    objectUrl = URL.createObjectURL(file);
+                    imageEl.src = objectUrl;
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+
+                    setTimeout(() => {
+                        if (cropper) {
+                            cropper.destroy();
+                        }
+                        cropper = new window.Cropper(imageEl, {
+                            aspectRatio: 1,
+                            viewMode: 1,
+                            dragMode: 'move',
+                            autoCropArea: 1,
+                            responsive: true,
+                            background: false,
+                        });
+                        zoomRange.value = 100;
+                    }, 30);
+                });
+            },
+            zoom(delta) {
+                if (!cropper) return;
+                cropper.zoom(delta);
+            },
+            close() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                if (cropper) {
+                    cropper.destroy();
+                    cropper = null;
+                }
+                if (objectUrl) {
+                    URL.revokeObjectURL(objectUrl);
+                    objectUrl = null;
+                }
+            },
+            confirm() {
+                if (!cropper || !csrfToken) return;
+                const canvas = cropper.getCroppedCanvas({ width: 480, height: 480, imageSmoothingQuality: 'high' });
+                canvas.toBlob((blob) => {
+                    if (!blob) return;
+                    const formData = new FormData();
+                    formData.append('photo', blob, 'profile.jpg');
+
+                    fetch('{{ route('profile.photo.update') }}', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': csrfToken,
+                            'Accept': 'application/json',
+                        },
+                        body: formData,
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                }, 'image/jpeg', 0.92);
+            }
+        };
+
+        zoomRange.addEventListener('input', () => {
+            if (!cropper) return;
+            const ratio = parseInt(zoomRange.value, 10) / 100;
+            cropper.zoomTo(ratio);
+        });
+    })();
+</script>

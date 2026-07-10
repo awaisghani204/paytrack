@@ -16,6 +16,38 @@
                     </div>
                 @endif
 
+                <div class="rounded-xl border border-gray-200 bg-gray-50/60 p-4">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex items-center gap-3">
+                            <img id="employee-photo-preview" src="" alt="Preview" class="hidden h-14 w-14 rounded-full object-cover ring-2 ring-white shadow-sm" />
+                            <div id="employee-photo-fallback">
+                                <x-ui.avatar :name="$fullName ?: 'New Employee'" class="h-14 w-14" />
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">Profile Picture</p>
+                                <p class="text-xs text-gray-500">Upload a clear headshot to identify this employee quickly.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="hidden" id="employeeProfilePhotoCropped" wire:model="profilePhotoCropped" />
+                            <input type="file" id="employeeProfilePhotoFile" accept="image/*" class="hidden" onchange="window.employeePhotoCropper && window.employeePhotoCropper.openFile(this.files[0]); this.value='';" />
+                            <input type="file" id="employeeProfilePhotoCamera" accept="image/*" capture="environment" class="hidden" onchange="window.employeePhotoCropper && window.employeePhotoCropper.openFile(this.files[0]); this.value='';" />
+                            <button type="button" onclick="document.getElementById('employeeProfilePhotoFile').click();" class="inline-flex items-center justify-center rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-navy hover:text-navy">
+                                Upload
+                            </button>
+                            <button type="button" onclick="document.getElementById('employeeProfilePhotoCamera').click();" class="inline-flex items-center justify-center rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-navy hover:text-navy">
+                                Camera
+                            </button>
+                        </div>
+                    </div>
+                    @error('profilePhoto')
+                        <p class="mt-2 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                    @error('profilePhotoCropped')
+                        <p class="mt-2 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <!-- ROW 1 -->
                     <div>
@@ -36,30 +68,39 @@
 
                     <!-- ROW 2 -->
                     <div>
-                        <label for="departmentId" class="mb-1.5 block text-sm font-medium text-gray-700">Department</label>
-                        <div class="relative">
-                            <select wire:model.blur="departmentId" id="departmentId" aria-describedby="{{ $errors->has('departmentId') ? 'departmentId-error' : '' }}" class="w-full appearance-none rounded-md border bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20 {{ $errors->has('departmentId') ? 'border-red-400' : 'border-gray-300' }}">
-                                <option value="">Select Department</option>
-                                @foreach($departments as $department)
-                                    <option value="{{ $department->id }}">{{ $department->name }}</option>
-                                @endforeach
-                            </select>
-                            <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                            </svg>
+                        <div>
+                            <label for="departmentId" class="mb-1.5 block text-sm font-medium text-gray-700">Department</label>
+                            <div class="relative">
+                                <select wire:model.blur="departmentId" id="departmentId" aria-describedby="{{ $errors->has('departmentId') ? 'departmentId-error' : '' }}" class="w-full appearance-none rounded-md border bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20 {{ $errors->has('departmentId') ? 'border-red-400' : 'border-gray-300' }}">
+                                    <option value="">Select Department</option>
+                                    @foreach($departments as $department)
+                                        <option value="{{ $department->id }}">{{ $department->name }}</option>
+                                    @endforeach
+                                </select>
+                                <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                                </svg>
+                            </div>
+                            @error('departmentId')
+                                <p id="departmentId-error" class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
                         </div>
-                        @error('departmentId')
-                            <p id="departmentId-error" class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                        @enderror
                     </div>
 
                     <div>
-                        <label for="joinDate" class="mb-1.5 block text-sm font-medium text-gray-700">Join Date</label>
-                        <div class="relative">
-                            <input type="date" wire:model.blur="joinDate" id="joinDate" max="{{ now()->format('Y-m-d') }}" aria-describedby="{{ $errors->has('joinDate') ? 'joinDate-error' : '' }}" class="w-full rounded-md border bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20 {{ $errors->has('joinDate') ? 'border-red-400' : 'border-gray-300' }}" />
-                        </div>
-                        @error('joinDate')
-                            <p id="joinDate-error" class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        <label for="designationTitle" class="mb-1.5 block text-sm font-medium text-gray-700">Designation</label>
+                        <x-ui.input
+                            wire:model.blur="designationTitle"
+                            id="designationTitle"
+                            name="designationTitle"
+                            placeholder="e.g. Senior Developer"
+                            aria-describedby="{{ $errors->has('designationTitle') ? 'designationTitle-error' : '' }}"
+                        />
+                        <p class="mt-1 text-xs text-gray-500">Optional. Type the title HR wants to assign to this employee.</p>
+                        @error('designationTitle')
+                            <p id="designationTitle-error" class="mt-1 text-xs text-red-600">
+                                {{ $message }}
+                            </p>
                         @enderror
                     </div>
 
@@ -87,6 +128,7 @@
                         @enderror
                     </div>
 
+                    <!-- ROW 3 -->
                     <div>
                         <label for="phoneNumber" class="mb-1.5 block text-sm font-medium text-gray-700">Phone Number</label>
                         <x-ui.input 
@@ -105,7 +147,17 @@
                     </div>
 
                     <!-- ROW 4 -->
-                    <div class="col-span-1 md:col-span-2">
+                    <div>
+                        <label for="joinDate" class="mb-1.5 block text-sm font-medium text-gray-700">Join Date</label>
+                        <div class="relative">
+                            <input type="date" wire:model.blur="joinDate" id="joinDate" max="{{ now()->format('Y-m-d') }}" aria-describedby="{{ $errors->has('joinDate') ? 'joinDate-error' : '' }}" class="w-full rounded-md border bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20 {{ $errors->has('joinDate') ? 'border-red-400' : 'border-gray-300' }}" />
+                        </div>
+                        @error('joinDate')
+                            <p id="joinDate-error" class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
                         <label for="cnicNumber" class="mb-1.5 block text-sm font-medium text-gray-700">CNIC Number</label>
                         <x-ui.input 
                             wire:model.blur="cnicNumber" 
@@ -153,4 +205,130 @@
             </form>
         </div>
     </x-ui.card>
+
+    <div id="employeePhotoCropModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/70 p-4">
+        <div class="w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+                <h3 class="text-lg font-semibold text-gray-900">Crop Profile Photo</h3>
+                <button type="button" onclick="window.employeePhotoCropper && window.employeePhotoCropper.close();" class="rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600" aria-label="Close">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <div class="space-y-4 p-5">
+                <div class="max-h-[60vh] overflow-hidden rounded-xl bg-gray-100">
+                    <img id="employeeCropImage" alt="Crop area" class="max-h-[60vh] w-full object-contain" />
+                </div>
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="window.employeePhotoCropper && window.employeePhotoCropper.zoom(-0.1);" class="rounded-full border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700">-</button>
+                        <input id="employeeZoomRange" type="range" min="1" max="300" value="100" class="w-48" />
+                        <button type="button" onclick="window.employeePhotoCropper && window.employeePhotoCropper.zoom(0.1);" class="rounded-full border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700">+</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="window.employeePhotoCropper && window.employeePhotoCropper.close();" class="rounded-full border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700">Cancel</button>
+                        <button type="button" onclick="window.employeePhotoCropper && window.employeePhotoCropper.confirm();" class="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white">Confirm</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            if (window.employeePhotoCropperBooted) {
+                return;
+            }
+            window.employeePhotoCropperBooted = true;
+
+            const ensureCropper = () => {
+                if (window.Cropper) return Promise.resolve();
+                return new Promise((resolve) => {
+                    const css = document.createElement('link');
+                    css.rel = 'stylesheet';
+                    css.href = 'https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css';
+                    document.head.appendChild(css);
+
+                    const script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js';
+                    script.onload = resolve;
+                    document.head.appendChild(script);
+                });
+            };
+
+            const modal = document.getElementById('employeePhotoCropModal');
+            const imageEl = document.getElementById('employeeCropImage');
+            const zoomRange = document.getElementById('employeeZoomRange');
+            const outputInput = document.getElementById('employeeProfilePhotoCropped');
+            const preview = document.getElementById('employee-photo-preview');
+            const fallback = document.getElementById('employee-photo-fallback');
+
+            let cropper = null;
+            let objectUrl = null;
+
+            window.employeePhotoCropper = {
+                openFile(file) {
+                    if (!file) return;
+                    ensureCropper().then(() => {
+                        if (objectUrl) {
+                            URL.revokeObjectURL(objectUrl);
+                        }
+                        objectUrl = URL.createObjectURL(file);
+                        imageEl.src = objectUrl;
+                        modal.classList.remove('hidden');
+                        modal.classList.add('flex');
+
+                        setTimeout(() => {
+                            if (cropper) {
+                                cropper.destroy();
+                            }
+                            cropper = new window.Cropper(imageEl, {
+                                aspectRatio: 1,
+                                viewMode: 1,
+                                dragMode: 'move',
+                                autoCropArea: 1,
+                                responsive: true,
+                                background: false,
+                            });
+                            zoomRange.value = 100;
+                        }, 30);
+                    });
+                },
+                zoom(delta) {
+                    if (!cropper) return;
+                    cropper.zoom(delta);
+                },
+                close() {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    if (cropper) {
+                        cropper.destroy();
+                        cropper = null;
+                    }
+                    if (objectUrl) {
+                        URL.revokeObjectURL(objectUrl);
+                        objectUrl = null;
+                    }
+                },
+                confirm() {
+                    if (!cropper) return;
+                    const canvas = cropper.getCroppedCanvas({ width: 480, height: 480, imageSmoothingQuality: 'high' });
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+                    outputInput.value = dataUrl;
+                    outputInput.dispatchEvent(new Event('input', { bubbles: true }));
+                    preview.src = dataUrl;
+                    preview.classList.remove('hidden');
+                    if (fallback) {
+                        fallback.classList.add('hidden');
+                    }
+                    this.close();
+                }
+            };
+
+            zoomRange.addEventListener('input', () => {
+                if (!cropper) return;
+                const ratio = parseInt(zoomRange.value, 10) / 100;
+                cropper.zoomTo(ratio);
+            });
+        })();
+    </script>
 </div>

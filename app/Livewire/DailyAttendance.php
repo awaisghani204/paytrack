@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Attendance;
 use App\Models\Employee;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -14,79 +15,162 @@ class DailyAttendance extends Component
 
     public string $selectedDate;
     public string $search = '';
-    public array $pendingChanges = []; // [employee_id => status]
-    public bool $hasUnsavedChanges = false;
+    public bool $showEditModal = false;
+    public ?int $editingEmployeeId = null;
+    public string $editingEmployeeName = '';
+    public string $editingEmployeeCode = '';
+    public string $editingEmployeeDepartment = '';
+    public string $editingEmployeeDesignation = '';
+    public string $editingEmployeeJoinDate = '';
+    public ?string $editingStatus = null;
+    public ?string $editingCheckInTime = null;
+    public ?string $editingCheckOutTime = null;
 
     public function mount()
     {
         $this->selectedDate = now()->format('Y-m-d');
     }
 
-    public function markStatus($employeeId, $status)
+    public function openEditModal(int $employeeId): void
     {
-        // Get the current status from DB or pending
-        // If they already have this status (pending or DB), no-op
-        $current = $this->pendingChanges[$employeeId] ?? null;
-        if (!$current) {
-            $record = Attendance::where('employee_id', $employeeId)->whereDate('date', $this->selectedDate)->first();
-            $current = $record ? $record->status : null;
+        $employee = Employee::with(['department', 'designation'])->findOrFail($employeeId);
+        $record = Attendance::where('employee_id', $employeeId)->whereDate('date', $this->selectedDate)->first();
+
+        $this->editingEmployeeId = $employee->id;
+        $this->editingEmployeeName = $employee->full_name;
+        $this->editingEmployeeCode = $employee->employee_code;
+        $this->editingEmployeeDepartment = $employee->department?->name ?? 'Unknown';
+        $this->editingEmployeeDesignation = $employee->designation?->title ?? '—';
+        $this->editingEmployeeJoinDate = $employee->join_date?->format('M j, Y') ?? '—';
+        $this->editingStatus = $record?->status;
+        $this->editingCheckInTime = $record?->check_in_time
+            ? Carbon::parse($record->check_in_time)->format('H:i')
+            : (($record && in_array($record->status, ['present', 'late'], true))
+                ? Carbon::parse($record->created_at)->format('H:i')
+                : null);
+        $this->editingCheckOutTime = $record?->check_out_time
+            ? Carbon::parse($record->check_out_time)->format('H:i')
+            : null;
+
+        $this->showEditModal = true;
+    }
+
+    public function closeEditModal(): void
+    {
+        $this->resetEditState();
+    }
+
+    public function updatedEditingStatus($value): void
+    {
+        if (in_array($value, ['present', 'late'], true) && empty($this->editingCheckInTime)) {
+            $this->editingCheckInTime = now()->format('H:i');
         }
 
-        if ($current !== $status) {
-            $this->pendingChanges[$employeeId] = $status;
-            $this->hasUnsavedChanges = true;
+        if (in_array($value, ['absent', 'on_leave'], true)) {
+            $this->editingCheckInTime = null;
+            $this->editingCheckOutTime = null;
         }
     }
 
-    public function saveAttendance()
+    public function updateAttendance(): void
     {
-        if (empty($this->pendingChanges)) return;
+        $this->validate([
+            'editingStatus' => ['required', 'in:present,absent,late,on_leave'],
+            'editingCheckInTime' => ['nullable', 'date_format:H:i'],
+            'editingCheckOutTime' => ['nullable', 'date_format:H:i'],
+        ]);
 
-        DB::transaction(function () {
-            foreach ($this->pendingChanges as $employeeId => $status) {
-                // Relies on BelongsToCompany creating event
-                Attendance::updateOrCreate(
-                    ['employee_id' => $employeeId, 'date' => $this->selectedDate],
-                    ['status' => $status]
-                );
-            }
+        if (!$this->editingEmployeeId) {
+            return;
+        }
+
+        $status = $this->editingStatus;
+        $checkInTime = in_array($status, ['present', 'late'], true)
+            ? ($this->editingCheckInTime ?: now()->format('H:i'))
+            : null;
+        $checkOutTime = in_array($status, ['present', 'late'], true)
+            ? $this->editingCheckOutTime
+            : null;
+
+        DB::transaction(function () use ($status, $checkInTime, $checkOutTime) {
+            Attendance::updateOrCreate(
+                ['employee_id' => $this->editingEmployeeId, 'date' => $this->selectedDate],
+                [
+                    'status' => $status,
+                    'check_in_time' => in_array($status, ['present', 'late'], true) ? $checkInTime : null,
+                    'check_out_time' => in_array($status, ['present', 'late'], true) ? $checkOutTime : null,
+                ]
+            );
         });
 
-        $this->pendingChanges = [];
-        $this->hasUnsavedChanges = false;
-        session()->flash('success', 'Attendance saved successfully.');
+        $this->resetEditState();
+        session()->flash('success', 'Attendance updated successfully.');
+        $this->resetPage();
     }
 
-    public function cancelChanges()
+    protected function resetEditState(): void
     {
-        $this->pendingChanges = [];
-        $this->hasUnsavedChanges = false;
+        $this->showEditModal = false;
+        $this->editingEmployeeId = null;
+        $this->editingEmployeeName = '';
+        $this->editingEmployeeCode = '';
+        $this->editingEmployeeDepartment = '';
+        $this->editingEmployeeDesignation = '';
+        $this->editingEmployeeJoinDate = '';
+        $this->editingStatus = null;
+        $this->editingCheckInTime = null;
+        $this->editingCheckOutTime = null;
+    }
+
+    public function statusDetailsFor($employee): array
+    {
+        $attendance = $employee->attendances->first();
+        $status = $attendance?->status;
+
+        return match ($status) {
+            'present' => ['label' => 'Present', 'class' => 'bg-green-50 text-green-700 ring-green-100'],
+            'absent' => ['label' => 'Absent', 'class' => 'bg-red-50 text-red-700 ring-red-100'],
+            'late' => ['label' => 'Late', 'class' => 'bg-gray-100 text-gray-800 ring-gray-200'],
+            'on_leave' => ['label' => 'Leave', 'class' => 'bg-amber-50 text-amber-700 ring-amber-100'],
+            default => ['label' => '—', 'class' => 'bg-gray-50 text-gray-400 ring-gray-200'],
+        };
+    }
+
+    public function checkInTimeFor($employee): ?string
+    {
+        $attendance = $employee->attendances->first();
+
+        if (!$attendance || !in_array($attendance->status, ['present', 'late'], true)) {
+            return null;
+        }
+
+        $time = $attendance->check_in_time
+            ? Carbon::parse($attendance->check_in_time)
+            : Carbon::parse($attendance->created_at);
+
+        return $time->format('h:i A');
+    }
+
+    public function checkOutTimeFor($employee): ?string
+    {
+        $attendance = $employee->attendances->first();
+
+        if (!$attendance || !in_array($attendance->status, ['present', 'late'], true) || !$attendance->check_out_time) {
+            return null;
+        }
+
+        return Carbon::parse($attendance->check_out_time)->format('h:i A');
     }
 
     public function updatedSelectedDate()
     {
-        // Alpine handles confirm dialogue before Livewire syncs this value.
-        // If we reach here, it means the user either confirmed, or there were no unsaved changes.
-        // We must reset pending changes to avoid carrying them over to the new date.
-        $this->pendingChanges = [];
-        $this->hasUnsavedChanges = false;
+        $this->resetEditState();
         $this->resetPage();
     }
 
     public function updatedSearch()
     {
         $this->resetPage();
-    }
-
-    public function statusFor($employee)
-    {
-        if (isset($this->pendingChanges[$employee->id])) {
-            return $this->pendingChanges[$employee->id];
-        }
-
-        // Attendance is eager loaded in render with the selected date filter
-        $attendance = $employee->attendances->first();
-        return $attendance ? $attendance->status : null;
     }
 
     public function render()
@@ -105,7 +189,7 @@ class DailyAttendance extends Component
             })
             ->with(['attendances' => function ($q) {
                 $q->whereDate('date', $this->selectedDate);
-            }, 'department'])
+            }, 'department', 'designation'])
             ->orderBy('full_name')
             ->paginate(10);
 
@@ -125,28 +209,6 @@ class DailyAttendance extends Component
             'late' => $dbCounts['late'] ?? 0,
             'on_leave' => $dbCounts['on_leave'] ?? 0,
         ];
-
-        // Adjust counts for pending changes
-        if (!empty($this->pendingChanges)) {
-            $originalStatuses = Attendance::whereDate('date', $this->selectedDate)
-                ->whereIn('employee_id', array_keys($this->pendingChanges))
-                ->pluck('status', 'employee_id')
-                ->toArray();
-
-            foreach ($this->pendingChanges as $empId => $newStatus) {
-                // Determine if this pending change is for an active employee 
-                // We assume UI only allows changes on active employees because of the query above
-                if (isset($originalStatuses[$empId])) {
-                    $oldStatus = $originalStatuses[$empId];
-                    if (isset($counts[$oldStatus]) && $counts[$oldStatus] > 0) {
-                        $counts[$oldStatus]--;
-                    }
-                }
-                if (isset($counts[$newStatus])) {
-                    $counts[$newStatus]++;
-                }
-            }
-        }
 
         // Generate a small array of avatars for the decorative UI component
         $avatarEmployees = Employee::where('status', 'active')
