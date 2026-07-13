@@ -175,6 +175,38 @@
                     </div>
                 </div>
 
+                <!-- SALARY STRUCTURE SECTION -->
+                @if($salaryComponents && $salaryComponents->isNotEmpty())
+                <div class="pt-5 mt-2 border-t border-gray-100">
+                    <h3 class="text-sm font-semibold text-navy">Salary Structure (Monthly Allowances)</h3>
+                    <p class="text-xs text-gray-500 mb-3">Optional — leave any field blank if not applicable.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        @foreach($salaryComponents as $salaryComponent)
+                            <div>
+                                <label class="mb-1.5 block text-sm font-medium text-gray-700">{{ $salaryComponent->name }} (PKR)</label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">Rs.</span>
+                                    <x-ui.input 
+                                        name="componentAmounts.{{ $salaryComponent->id }}"
+                                        wire:model.blur="componentAmounts.{{ $salaryComponent->id }}" 
+                                        type="text" 
+                                        inputmode="numeric" 
+                                        placeholder="0" 
+                                        class="pl-10" 
+                                        x-data
+                                        x-on:input="$el.value = $el.value.replace(/\D/g, '')"
+                                    />
+                                </div>
+                                @error('componentAmounts.'.$salaryComponent->id)
+                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+                @endif
+
                 <!-- FOOTER -->
                 <div class="flex justify-end gap-3 pt-5 mt-2 border-t border-gray-100">
                     <button 

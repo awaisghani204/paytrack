@@ -128,7 +128,7 @@
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200">
                             @foreach($payslips as $payslip)
-                                <tr>
+                                <tr x-data="{ expanded: false }">
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="flex items-center">
                                             <div class="flex-shrink-0 h-10 w-10">
@@ -186,13 +186,17 @@
                                         @endif
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="flex items-center gap-1.5">
+                                        <div class="flex items-center gap-2">
                                             <span class="text-sm font-bold text-navy">Rs. {{ number_format($payslip->net_pay) }}</span>
                                             @if($payslip->manual_adjustment != 0)
                                                 <svg class="w-4 h-4 text-amber-500" title="Adjusted: {{ $payslip->adjustment_note }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                                 </svg>
                                             @endif
+                                            <button @click="expanded = !expanded" class="text-gray-400 hover:text-navy focus:outline-none">
+                                                <svg x-show="!expanded" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                                                <svg x-show="expanded" class="w-4 h-4" style="display: none;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" /></svg>
+                                            </button>
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -215,6 +219,73 @@
                                                     </svg>
                                                 </span>
                                             @endif
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr x-show="expanded" style="display: none;" class="bg-gray-50/80">
+                                    <td colspan="6" class="px-6 py-4">
+                                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-sm">
+                                            <div>
+                                                <div class="text-gray-500 font-medium mb-2">Earnings</div>
+                                                <div class="space-y-1">
+                                                    <div class="flex justify-between">
+                                                        <span class="text-gray-600">Base Salary:</span>
+                                                        <span class="text-gray-900 font-medium">Rs. {{ number_format($payslip->base_salary) }}</span>
+                                                    </div>
+                                                    @foreach($payslip->components as $component)
+                                                        @if($component->type === 'earning')
+                                                            <div class="flex justify-between">
+                                                                <span class="text-gray-600">{{ $component->name }}:</span>
+                                                                <span class="text-green-600 font-medium">+ Rs. {{ number_format($component->amount) }}</span>
+                                                            </div>
+                                                        @endif
+                                                    @endforeach
+                                                    @if($payslip->overtime_amount > 0)
+                                                        <div class="flex justify-between">
+                                                            <span class="text-gray-600">Overtime:</span>
+                                                            <span class="text-green-600 font-medium">+ Rs. {{ number_format($payslip->overtime_amount) }}</span>
+                                                        </div>
+                                                    @endif
+                                                    @if($payslip->manual_adjustment > 0)
+                                                        <div class="flex justify-between">
+                                                            <span class="text-gray-600">Adjustment:</span>
+                                                            <span class="text-green-600 font-medium">+ Rs. {{ number_format($payslip->manual_adjustment) }}</span>
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div class="text-gray-500 font-medium mb-2">Deductions</div>
+                                                <div class="space-y-1">
+                                                    @if($payslip->deductions > 0)
+                                                        <div class="flex justify-between">
+                                                            <span class="text-gray-600">Attendance:</span>
+                                                            <span class="text-red-600 font-medium">- Rs. {{ number_format($payslip->deductions) }}</span>
+                                                        </div>
+                                                    @endif
+                                                    @foreach($payslip->components as $component)
+                                                        @if($component->type === 'deduction')
+                                                            <div class="flex justify-between">
+                                                                <span class="text-gray-600">{{ $component->name }}:</span>
+                                                                <span class="text-red-600 font-medium">- Rs. {{ number_format($component->amount) }}</span>
+                                                            </div>
+                                                        @endif
+                                                    @endforeach
+                                                    @if($payslip->manual_adjustment < 0)
+                                                        <div class="flex justify-between">
+                                                            <span class="text-gray-600">Adjustment:</span>
+                                                            <span class="text-red-600 font-medium">- Rs. {{ number_format(abs($payslip->manual_adjustment)) }}</span>
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            <div class="md:col-span-2 flex flex-col justify-end">
+                                                <div class="flex justify-between items-center border-t border-gray-200 pt-2 mt-2">
+                                                    <span class="text-gray-700 font-bold">Net Pay:</span>
+                                                    <span class="text-lg font-bold text-navy">Rs. {{ number_format($payslip->net_pay) }}</span>
+                                                </div>
+                                            </div>
                                         </div>
                                     </td>
                                 </tr>

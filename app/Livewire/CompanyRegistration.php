@@ -74,6 +74,14 @@ class CompanyRegistration extends Component
                     'company_id' => $company->id,
                     'title' => $title,
                 ]));
+                
+            // Seed default salary components
+            collect(['Accommodation', 'Conveyance Allowance', 'Medical Allowance', 'Special Pay'])
+                ->each(fn($name) => \App\Models\SalaryComponent::create([
+                    'company_id' => $company->id,
+                    'name' => $name,
+                    'type' => 'earning',
+                ]));
 
             // 6. Log the user in
             Auth::login($user);

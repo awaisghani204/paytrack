@@ -40,9 +40,15 @@ class Payslip extends Model
         return $this->belongsTo(PayrollRun::class);
     }
 
+    public function components(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(PayslipComponent::class);
+    }
+
     public function calculateNetPay(): void
     {
-        $this->net_pay = $this->base_salary - $this->deductions + $this->overtime_amount + $this->manual_adjustment;
+        $earnings = $this->components()->where('type', 'earning')->sum('amount');
+        $this->net_pay = $this->base_salary + $earnings - $this->deductions + $this->overtime_amount + $this->manual_adjustment;
         $this->save();
     }
 }
