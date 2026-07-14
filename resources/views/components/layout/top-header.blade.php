@@ -1,4 +1,4 @@
-@props(['title', 'showSearch' => true])
+@props(['title', 'showSearch' => true, 'headerActions' => null])
 
 <header class="sticky top-0 z-10 bg-white border-b border-gray-200 h-16 flex items-center justify-between px-6 shrink-0">
     <!-- Left side -->
@@ -37,6 +37,11 @@
 
         <!-- Right side icons & user profile -->
         <div class="flex items-center gap-4">
+            <!-- Optional page-specific header actions (e.g., month selector) -->
+            @if($headerActions)
+                {{ $headerActions }}
+            @endif
+
             <!-- Notifications -->
             <button type="button" class="p-2 text-gray-400 hover:text-gray-500 hover:bg-gray-100 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy transition-colors" aria-label="Notifications">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
