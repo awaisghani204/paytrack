@@ -69,6 +69,15 @@
                 <td class="amount">Rs. {{ number_format($payslip->base_salary, 2) }}</td>
             </tr>
             
+            @foreach($payslip->components as $component)
+            <tr>
+                <td>{{ $component->name }}</td>
+                <td class="amount {{ $component->type === 'earning' ? 'positive' : 'negative' }}">
+                    {{ $component->type === 'earning' ? '+' : '-' }} Rs. {{ number_format($component->amount, 2) }}
+                </td>
+            </tr>
+            @endforeach
+            
             @if($payslip->deductions > 0)
             <tr>
                 <td>

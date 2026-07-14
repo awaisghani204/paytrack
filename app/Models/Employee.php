@@ -55,6 +55,11 @@ class Employee extends Model
         return $this->hasMany(Payslip::class);
     }
 
+    public function salaryComponents(): HasMany
+    {
+        return $this->hasMany(EmployeeSalaryComponent::class);
+    }
+
     public function getProfilePhotoUrlAttribute(): ?string
     {
         if (!$this->profile_photo_path) {

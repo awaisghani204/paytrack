@@ -20,7 +20,9 @@ Route::middleware(['auth', 'no-cache'])->group(function () {
     Route::view('/employees/create', 'employees.create')->name('employees.create');
 
     // Attendance
+    Route::view('/attendance/summary', 'attendance.summary')->name('attendance.summary');
     Route::view('/attendance', 'attendance.index')->name('attendance.index');
+    Route::get('/attendance/{employeeId}/detail', \App\Livewire\EmployeeAttendanceDetail::class)->name('attendance.employee-detail');
     Route::post('/attendance/mark-today', function () {
         return redirect()->route('attendance.index');
     })->name('attendance.mark-today');

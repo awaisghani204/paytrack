@@ -26,6 +26,8 @@ class EmployeeForm extends Component
     public $profilePhoto = null;
     public bool $isSaving = false;
     public ?string $formError = null;
+    
+    public array $componentAmounts = [];
 
     public function mount()
     {
@@ -36,7 +38,12 @@ class EmployeeForm extends Component
     {
         return [
             'fullName' => 'required|string|min:2|regex:/^[a-zA-Z\s]+$/',
-            'employeeId' => 'required|string|unique:employees,employee_code|regex:/^EMP-\d{4}-\d{3}$/',
+            'employeeId' => [
+                'required',
+                'string',
+                \Illuminate\Validation\Rule::unique('employees', 'employee_code')->where('company_id', auth()->user()->company_id),
+                'regex:/^EMP-\d{4}-\d{3}$/'
+            ],
             'departmentId' => 'required|exists:departments,id',
             'designationTitle' => 'nullable|string|max:255',
             'joinDate' => 'required|date|before_or_equal:today',
@@ -45,6 +52,7 @@ class EmployeeForm extends Component
             'cnicNumber' => 'required|regex:/^\d{5}-\d{7}-\d{1}$/|unique:employees,cnic_number',
             'profilePhoto' => 'nullable|image|max:3072',
             'profilePhotoCropped' => 'nullable|string',
+            'componentAmounts.*' => 'nullable|numeric|min:0',
         ];
     }
 
@@ -97,7 +105,7 @@ class EmployeeForm extends Component
                 $profilePhotoPath = $this->profilePhoto->store('employees/photos', 'public');
             }
 
-            Employee::create([
+            $employee = Employee::create([
                 'employee_code' => $validated['employeeId'],
                 'full_name' => $validated['fullName'],
                 // TODO: Replace with a real email input field if HR needs to set it manually
@@ -111,6 +119,16 @@ class EmployeeForm extends Component
                 'cnic_number' => $validated['cnicNumber'],
                 'status' => 'active',
             ]);
+            
+            foreach ($this->componentAmounts as $componentId => $amount) {
+                if ((float) $amount > 0) {
+                    \App\Models\EmployeeSalaryComponent::create([
+                        'employee_id' => $employee->id,
+                        'salary_component_id' => $componentId,
+                        'amount' => $amount,
+                    ]);
+                }
+            }
 
             session()->flash('success', 'Employee added successfully.');
             $this->redirect(route('employees.index'), navigate: true);
@@ -148,6 +166,7 @@ class EmployeeForm extends Component
     {
         return view('livewire.employee-form', [
             'departments' => Department::orderBy('name')->get(),
+            'salaryComponents' => \App\Models\SalaryComponent::where('type', 'earning')->orderBy('name')->get(),
         ]);
     }
 }
