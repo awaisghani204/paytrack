@@ -24,8 +24,9 @@ Route::middleware(['auth', 'no-cache'])->group(function () {
     Route::post('/attendance/mark-today', function () {
         return redirect()->route('attendance.index');
     })->name('attendance.mark-today');
-    Route::get('/payroll', function () { return 'Payroll Stub'; })->name('payroll.index');
-    Route::post('/payroll/run', function () { return back(); })->name('payroll.run');
+    Route::view('/payroll', 'payroll.index')->name('payroll.index');
+    Route::post('/payroll/run', [\App\Http\Controllers\RunPayrollController::class, 'run'])->name('payroll.run');
+    Route::get('/payroll/payslip/{payslip}', [\App\Http\Controllers\PayslipController::class, 'show'])->name('payroll.payslip.show');
     Route::get('/settings', function () { return 'Settings Stub'; })->name('settings.index');
     Route::get('/activity', function () { return 'Activity Stub'; })->name('activity.index');
 
