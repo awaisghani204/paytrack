@@ -59,6 +59,15 @@
                     </div>
 
                     <div>
+                        <label for="email" class="mb-1.5 block text-sm font-medium text-gray-700">Email Address</label>
+                        <x-ui.input wire:model.blur="email" id="email" type="email" placeholder="e.g. ahmad.hassan@company.com" :error="$errors->has('email')" />
+                        @error('email')
+                            <p id="email-error" class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- ROW 2 -->
+                    <div>
                         <label for="employeeId" class="mb-1.5 block text-sm font-medium text-gray-700">Employee ID</label>
                         <x-ui.input wire:model.blur="employeeId" id="employeeId" name="employeeId" aria-describedby="{{ $errors->has('employeeId') ? 'employeeId-error' : '' }}" />
                         @error('employeeId')

@@ -57,10 +57,32 @@ class DashboardController extends Controller
         $nextPayoutDate = null;
         $payrollReadyPercent = 0;
 
-        $recentActivity = []; // empty array for now
+        $leaveRequests = \App\Models\LeaveRequest::with('employee')
+            ->latest()
+            ->take(5)
+            ->get()
+            ->map(function ($lr) {
+                return (object)[
+                    'type' => 'leave_request',
+                    'description' => "{$lr->employee->full_name} requested leave ({$lr->days_count} days)",
+                    'timestamp' => $lr->created_at->diffForHumans(),
+                    'created_at' => $lr->created_at
+                ];
+            });
+
+        // Simulating other events for the feed, normally this would pull from attendance/employee creations
+        // Since we only have Leave Requests reliably timestamped for now, we'll just use them.
+        // In a real scenario, you'd merge $leaveRequests with other collections and sortByDesc('created_at').
+        
+        $recentActivity = collect($leaveRequests)
+            ->sortByDesc('created_at')
+            ->take(5)
+            ->values()
+            ->all();
+
         $upcomingTasks = []; // empty array for now
 
-        $lastSyncText = '—';
+        $lastSyncText = 'Just now';
 
         return view('dashboard', compact(
             'greeting',

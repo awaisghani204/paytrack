@@ -14,6 +14,10 @@ class PayslipController extends Controller
             abort(403, 'Unauthorized access to payslip.');
         }
 
+        if (auth()->user()->hasRole('employee') && $payslip->employee_id !== auth()->user()->employee_id) {
+            abort(403, 'You can only view your own payslips.');
+        }
+
         return view('pdf.payslip', compact('payslip'));
     }
 }

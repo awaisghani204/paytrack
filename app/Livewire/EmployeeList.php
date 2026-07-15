@@ -4,11 +4,18 @@ namespace App\Livewire;
 
 use App\Models\Department;
 use App\Models\Designation;
+use App\Models\Employee;
+use App\Models\User;
+use App\Mail\EmployeeInviteMail;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\Models\Employee;
 
 class EmployeeList extends Component
 {
@@ -103,6 +110,53 @@ class EmployeeList extends Component
         $this->resetPage();
     }
 
+    /**
+     * Invite an employee to the portal by creating a User account and sending
+     * a signed invite email. Also handles resending for pending invites.
+     */
+    public function inviteEmployee(int $employeeId): void
+    {
+        $employee = Employee::findOrFail($employeeId);
+
+        // If user already exists and is activated, block re-invite
+        if ($employee->user && $employee->user->activated_at) {
+            session()->flash('error', 'This employee already has portal access.');
+            return;
+        }
+
+        DB::transaction(function () use ($employee) {
+            // If the user already exists (pending invite), resend with a fresh signed URL
+            $user = $employee->user;
+
+            if (!$user) {
+                $user = User::create([
+                    'company_id' => $employee->company_id,
+                    'employee_id' => $employee->id,
+                    'name' => $employee->full_name,
+                    'email' => $employee->email,
+                    'password' => Hash::make(Str::random(32)),
+                    'invited_at' => now(),
+                ]);
+                $user->assignRole('employee');
+            } else {
+                // Update invited_at timestamp for resend tracking
+                $user->update(['invited_at' => now()]);
+            }
+
+            $signedUrl = URL::temporarySignedRoute(
+                'invite.accept',
+                now()->addHours(48),
+                ['user' => $user->id]
+            );
+
+            Mail::to($employee->email)->send(
+                new EmployeeInviteMail($employee, $signedUrl)
+            );
+        });
+
+        session()->flash('success', "Invite sent to {$employee->full_name}.");
+    }
+
     protected function resetEmployeeModalState(): void
     {
         $this->showEmployeeModal = false;
@@ -123,7 +177,7 @@ class EmployeeList extends Component
     public function render()
     {
         $employees = Employee::query()
-            ->with(['department', 'designation'])
+            ->with(['department', 'designation', 'user'])
             ->when($this->search, function ($q) {
                 $q->where(function ($query) {
                     $query->where('full_name', 'like', '%' . $this->search . '%')
