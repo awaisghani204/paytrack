@@ -10,6 +10,8 @@ use Livewire\Component;
 
 class Dashboard extends Component
 {
+    public $showRequestModal = false;
+
     public function render()
     {
         $employee = auth()->user()->employee;
@@ -30,24 +32,14 @@ class Dashboard extends Component
         }
 
         // Attendance Stats (This month)
-        $startOfMonth = $now->copy()->startOfMonth()->toDateString();
-        $endOfMonth = $now->copy()->endOfMonth()->toDateString();
-
-        $attendanceCounts = Attendance::query()
-            ->where('employee_id', $employee->id)
-            ->whereBetween('date', [$startOfMonth, $endOfMonth])
-            ->selectRaw('status, COUNT(*) as count')
-            ->groupBy('status')
-            ->pluck('count', 'status');
-
-        $presentCount = (int) ($attendanceCounts['present'] ?? 0);
-        $absentCount = (int) ($attendanceCounts['absent'] ?? 0);
-        $lateCount = (int) ($attendanceCounts['late'] ?? 0);
-        $onLeaveCount = (int) ($attendanceCounts['on_leave'] ?? 0);
+        $stats = \App\Support\AttendanceStats::forEmployee($employee->id, $now->year, $now->month);
         
-        $totalWorkingDaysSoFar = $now->day <= $now->daysInMonth ? $now->day : $now->daysInMonth; // very rough estimate for rate
-        $attendanceRate = $totalWorkingDaysSoFar > 0 ? round((($presentCount + $lateCount) / $totalWorkingDaysSoFar) * 100) : 100;
-        if ($attendanceRate > 100) $attendanceRate = 100;
+        $presentCount = $stats['presentCount'];
+        $absentCount = $stats['absentCount'];
+        $lateCount = $stats['lateCount'];
+        $onLeaveCount = $stats['onLeaveCount'];
+        $attendanceRate = $stats['attendanceRate'];
+        $dailyBreakdown = $stats['dailyBreakdown'];
 
         // Latest Payslip
         $latestPayslip = Payslip::with('payrollRun')
@@ -102,6 +94,7 @@ class Dashboard extends Component
             'lateCount',
             'onLeaveCount',
             'attendanceRate',
+            'dailyBreakdown',
             'latestPayslip',
             'pendingLeaveCount',
             'recentActivity'

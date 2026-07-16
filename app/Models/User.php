@@ -45,11 +45,15 @@ class User extends Authenticatable
 
     public function getProfilePhotoUrlAttribute(): ?string
     {
-        if (!$this->profile_photo_path) {
-            return null;
+        if ($this->profile_photo_path) {
+            return '/storage/' . ltrim($this->profile_photo_path, '/');
         }
 
-        return '/storage/' . ltrim($this->profile_photo_path, '/');
+        if ($this->employee_id && $this->employee && $this->employee->profile_photo_path) {
+            return '/storage/' . ltrim($this->employee->profile_photo_path, '/');
+        }
+
+        return null;
     }
 }
 

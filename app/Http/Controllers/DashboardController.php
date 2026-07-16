@@ -58,6 +58,7 @@ class DashboardController extends Controller
         $payrollReadyPercent = 0;
 
         $leaveRequests = \App\Models\LeaveRequest::with('employee')
+            ->where('status', 'pending')
             ->latest()
             ->take(5)
             ->get()

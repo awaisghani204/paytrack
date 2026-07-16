@@ -196,11 +196,12 @@ class EmployeeList extends Component
             'designations' => Designation::orderBy('title')->get(),
             'totalEmployees' => Employee::count(),
             'activeEmployees' => Employee::where('status', 'active')->count(),
-            // TODO: replace with real aggregate queries once payroll/compliance tables exist
-            'totalMonthlyPayroll' => 0,
-            'payrollTrendPercent' => null,
-            'complianceStatusPercent' => null,
-            'pendingApprovalsCount' => 0,
+            'totalMonthlyPayroll' => Employee::where('status', 'active')->sum('monthly_salary'),
+            'payrollTrendPercent' => null, // Could add historical trend logic later
+            'complianceStatusPercent' => Employee::where('status', 'active')->count() > 0 
+                ? round((Employee::where('status', 'active')->whereNotNull('cnic_number')->where('cnic_number', '!=', '')->whereNotNull('phone_number')->where('phone_number', '!=', '')->count() / Employee::where('status', 'active')->count()) * 100) 
+                : 0,
+            'pendingApprovalsCount' => \App\Models\LeaveRequest::where('status', 'pending')->count(),
         ]);
     }
 }
