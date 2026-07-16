@@ -6,8 +6,9 @@ use Livewire\Component;
 use App\Models\Employee;
 use App\Models\Department;
 use App\Models\Designation;
-use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\WithFileUploads;
 
 class EmployeeForm extends Component
@@ -15,6 +16,7 @@ class EmployeeForm extends Component
     use WithFileUploads;
 
     public string $fullName = '';
+    public string $email = '';
     public string $employeeId = '';
     public ?int $departmentId = null;
     public ?string $designationTitle = null;
@@ -38,6 +40,11 @@ class EmployeeForm extends Component
     {
         return [
             'fullName' => 'required|string|min:2|regex:/^[a-zA-Z\s]+$/',
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('employees', 'email')->where('company_id', auth()->user()->company_id),
+            ],
             'employeeId' => [
                 'required',
                 'string',
@@ -108,8 +115,7 @@ class EmployeeForm extends Component
             $employee = Employee::create([
                 'employee_code' => $validated['employeeId'],
                 'full_name' => $validated['fullName'],
-                // TODO: Replace with a real email input field if HR needs to set it manually
-                'email' => Str::slug($validated['fullName']) . time() . '@paytrack.test',
+                'email' => $validated['email'],
                 'profile_photo_path' => $profilePhotoPath,
                 'department_id' => $validated['departmentId'],
                 'designation_id' => $designationId,

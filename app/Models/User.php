@@ -12,7 +12,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['company_id', 'employee_id', 'name', 'email', 'profile_photo_path', 'password'])]
+#[Fillable(['company_id', 'employee_id', 'name', 'email', 'profile_photo_path', 'password', 'invited_at', 'activated_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -28,12 +28,19 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'invited_at' => 'datetime',
+            'activated_at' => 'datetime',
         ];
     }
 
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class);
     }
 
     public function getProfilePhotoUrlAttribute(): ?string
@@ -45,3 +52,4 @@ class User extends Authenticatable
         return '/storage/' . ltrim($this->profile_photo_path, '/');
     }
 }
+

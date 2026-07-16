@@ -46,6 +46,7 @@
                         <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wide text-gray-500 whitespace-nowrap">Join Date</th>
                         <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wide text-gray-500">Monthly Salary</th>
                         <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wide text-gray-500 whitespace-nowrap">Actions</th>
+                        <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wide text-gray-500 whitespace-nowrap">Portal</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100" wire:loading.class="hidden" wire:target="search">
@@ -95,10 +96,37 @@
                                     </button>
                                 </div>
                             </td>
+                            <td class="py-4 px-4">
+                                @if(!$employee->user)
+                                    <button wire:click="inviteEmployee({{ $employee->id }})"
+                                            wire:loading.attr="disabled"
+                                            wire:target="inviteEmployee({{ $employee->id }})"
+                                            class="inline-flex items-center gap-1.5 text-xs font-medium text-navy hover:text-navy-dark transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy rounded">
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                                        </svg>
+                                        <span wire:loading.remove wire:target="inviteEmployee({{ $employee->id }})">Invite to Portal</span>
+                                        <span wire:loading wire:target="inviteEmployee({{ $employee->id }})">Sending…</span>
+                                    </button>
+                                @elseif($employee->user->activated_at)
+                                    <x-ui.badge color="green">Portal Active</x-ui.badge>
+                                @else
+                                    <div class="flex flex-col gap-1">
+                                        <span class="text-xs text-gray-400">Invited {{ $employee->user->invited_at->diffForHumans() }}</span>
+                                        <button wire:click="inviteEmployee({{ $employee->id }})"
+                                                wire:loading.attr="disabled"
+                                                wire:target="inviteEmployee({{ $employee->id }})"
+                                                class="text-xs text-navy hover:underline focus-visible:outline-navy">
+                                            <span wire:loading.remove wire:target="inviteEmployee({{ $employee->id }})">Resend</span>
+                                            <span wire:loading wire:target="inviteEmployee({{ $employee->id }})">Sending…</span>
+                                        </button>
+                                    </div>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-12 text-center">
+                            <td colspan="7" class="py-12 text-center">
                                 <p class="text-sm text-gray-400">No employees found</p>
                                 @if($search)
                                     <button wire:click="$set('search', '')" class="mt-2 text-sm text-navy hover:underline focus-visible:outline-navy">
@@ -133,6 +161,7 @@
                                     <div class="w-5 h-5 bg-gray-200 animate-pulse rounded"></div>
                                 </div>
                             </td>
+                            <td class="py-4 px-4"><div class="h-6 w-20 bg-gray-200 animate-pulse rounded-md"></div></td>
                         </tr>
                     @endfor
                 </tbody>

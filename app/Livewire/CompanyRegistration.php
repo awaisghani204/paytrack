@@ -26,7 +26,7 @@ class CompanyRegistration extends Component
         $this->validate([
             'companyName' => ['required', 'string', 'min:2', 'max:100'],
             'adminName' => ['required', 'string', 'min:2', 'max:255'],
-            'adminEmail' => ['required', 'string', 'email', 'max:255'], // Cannot use global unique since it's per-tenant
+            'adminEmail' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
@@ -37,18 +37,7 @@ class CompanyRegistration extends Component
                 'slug' => Str::slug($this->companyName) . '-' . Str::random(4),
             ]);
 
-            // 2. Validate Email is unique within THIS company
-            $existingUser = User::where('company_id', $company->id)
-                ->where('email', $this->adminEmail)
-                ->first();
-                
-            if ($existingUser) {
-                $this->addError('adminEmail', 'This email is already registered within this company.');
-                DB::rollBack();
-                return;
-            }
-
-            // 3. Create the Admin User
+            // 2. Create the Admin User
             $user = User::create([
                 'company_id' => $company->id,
                 'name' => $this->adminName,
