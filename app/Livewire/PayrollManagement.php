@@ -24,7 +24,7 @@ class PayrollManagement extends Component
 
     public function mount()
     {
-        $this->selectedPeriod = now()->format('Y-m');
+        $this->selectedPeriod = request('month', now()->format('Y-m'));
     }
 
     public function updatedSelectedPeriod()

@@ -1,15 +1,14 @@
 <div>
-    <div class="mb-6 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-        <h1 class="text-2xl font-bold text-navy">My Leave Requests</h1>
-        <x-ui.button wire:click="$set('showRequestModal', true)">
+    <div class="mb-6 flex justify-end">
+        <x-portal.button variant="primary" wire:click="$set('showRequestModal', true)">
             Request Leave
-        </x-ui.button>
+        </x-portal.button>
     </div>
 
-    <x-ui.card>
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-300">
-                <thead class="bg-gray-50">
+    <x-portal.card>
+        <div class="overflow-x-auto overflow-y-auto max-h-[60vh] custom-scrollbar">
+            <table class="min-w-full divide-y divide-gray-200/60">
+                <thead>
                     <tr>
                         <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900">Start Date</th>
                         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">End Date</th>
@@ -19,16 +18,16 @@
                         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Note</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-200 bg-white">
+                <tbody class="divide-y divide-gray-200/50">
                     @forelse($leaveRequests as $request)
-                        <tr>
+                        <tr class="hover:bg-gray-50/50 transition-colors">
                             <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm text-gray-900">
                                 {{ $request->start_date->format('M j, Y') }}
                             </td>
                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-900">
                                 {{ $request->end_date->format('M j, Y') }}
                             </td>
-                            <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                            <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 font-medium">
                                 {{ $request->days_count }}
                             </td>
                             <td class="px-3 py-4 text-sm text-gray-500 max-w-xs truncate" title="{{ $request->reason }}">
@@ -60,12 +59,12 @@
         <div class="mt-4">
             {{ $leaveRequests->links() }}
         </div>
-    </x-ui.card>
+    </x-portal.card>
 
     <!-- Request Modal -->
     <x-ui.modal wire:model="showRequestModal" maxWidth="md">
-        <div class="px-6 py-4">
-            <h2 class="text-lg font-medium text-gray-900 mb-4">Request Leave</h2>
+        <div class="px-6 py-4 text-left">
+            <h2 class="text-xl font-bold text-gray-900 mb-6">Request Leave</h2>
             <livewire:employee.leave-request-form />
         </div>
     </x-ui.modal>

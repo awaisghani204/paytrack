@@ -38,39 +38,9 @@ class EmployeeAttendanceDetail extends Component
             ->findOrFail($this->employeeId);
 
         [$year, $month] = explode('-', $this->selectedMonth);
-        $startDate = Carbon::createFromDate($year, $month, 1)->startOfMonth();
-        $endDate   = $startDate->copy()->endOfMonth();
-
-        $totalWorkingDays = $this->countWeekdays($startDate, $endDate);
-
-        // Keyed by 'Y-m-d' for O(1) lookup when iterating the calendar.
-        $attendanceRecords = Attendance::where('employee_id', $this->employeeId)
-            ->whereBetween('date', [$startDate, $endDate])
-            ->orderBy('date')
-            ->get()
-            ->keyBy(fn($r) => Carbon::parse($r->date)->format('Y-m-d'));
-
-        // Build day-by-day weekday list for the month.
-        $dailyBreakdown = collect();
-        foreach (CarbonPeriod::create($startDate, $endDate) as $date) {
-            if ($date->isWeekend()) {
-                continue;
-            }
-
-            $key    = $date->format('Y-m-d');
-            $record = $attendanceRecords->get($key);
-
-            $dailyBreakdown->push([
-                'date'      => $date->clone(),
-                'status'    => $record?->status ?? null,   // null = "Not Marked"
-                'check_in'  => $record?->check_in_time,
-                'check_out' => $record?->check_out_time,
-                'isToday'   => $date->isToday(),
-            ]);
-        }
 
         // Shared stats via AttendanceStats trait (single source of truth).
-        $stats = $this->computeAttendanceStats($attendanceRecords, $totalWorkingDays);
+        $stats = AttendanceStats::forEmployee($this->employeeId, $year, $month);
 
         // Build period selector (last 12 months).
         $availablePeriods = collect();
@@ -84,8 +54,8 @@ class EmployeeAttendanceDetail extends Component
 
         return view('livewire.employee-attendance-detail', [
             'employee'         => $employee,
-            'totalWorkingDays' => $totalWorkingDays,
-            'dailyBreakdown'   => $dailyBreakdown,
+            'totalWorkingDays' => $stats['totalWorkingDays'],
+            'dailyBreakdown'   => $stats['dailyBreakdown'],
             'availablePeriods' => $availablePeriods,
             'presentCount'     => $stats['presentCount'],
             'absentCount'      => $stats['absentCount'],

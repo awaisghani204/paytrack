@@ -34,6 +34,7 @@ class NotificationBell extends Component
     public function render()
     {
         $notifications = Notification::where('user_id', auth()->id())
+            ->whereNull('read_at')
             ->latest()
             ->limit(10)
             ->get();

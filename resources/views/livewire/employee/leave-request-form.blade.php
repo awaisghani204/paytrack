@@ -30,19 +30,19 @@
         </div>
 
         <div class="flex items-center text-sm text-gray-500">
-            <span x-show="daysCount > 0">Requesting <strong class="text-navy" x-text="daysCount"></strong> day(s)</span>
+            <span x-show="daysCount > 0">Requesting <strong class="text-portal" x-text="daysCount"></strong> day(s)</span>
         </div>
 
         <div>
             <label for="reason" class="block text-sm font-medium leading-6 text-gray-900">Reason</label>
             <div class="mt-1">
-                <textarea id="reason" wire:model="reason" rows="3" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-navy sm:text-sm sm:leading-6"></textarea>
+                <textarea id="reason" wire:model="reason" rows="3" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-portal sm:text-sm sm:leading-6"></textarea>
             </div>
             @error('reason') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
         </div>
 
         <div class="pt-2 flex justify-end">
-            <x-ui.button type="submit">Submit Request</x-ui.button>
+            <x-portal.button variant="primary" type="submit">Submit Request</x-portal.button>
         </div>
     </form>
 </div>

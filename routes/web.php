@@ -44,10 +44,9 @@ Route::middleware(['auth', 'no-cache'])->group(function () {
     Route::middleware(['role:employee'])->prefix('my')->name('employee.')->group(function () {
         Route::get('/dashboard', \App\Livewire\Employee\Dashboard::class)->name('dashboard');
         Route::get('/leave-requests', \App\Livewire\Employee\MyLeaveRequests::class)->name('leave-requests');
-        // Future stubs:
-        Route::view('/attendance', 'employee.attendance')->name('attendance');
-        Route::view('/payslips', 'employee.payslips')->name('payslips');
-        Route::view('/profile', 'employee.profile')->name('profile');
+        Route::get('/attendance', \App\Livewire\Employee\MyAttendance::class)->name('attendance');
+        Route::get('/payslips', \App\Livewire\Employee\MyPayslips::class)->name('payslips');
+        Route::get('/profile', \App\Livewire\Employee\MyProfile::class)->name('profile');
     });
 
     // Shared Routes (Applies to all authenticated users)
