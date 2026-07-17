@@ -66,6 +66,11 @@ class Employee extends Model
         return $this->hasMany(EmployeeSalaryComponent::class);
     }
 
+    public function taskAssignments(): HasMany
+    {
+        return $this->hasMany(TaskAssignment::class);
+    }
+
     public function getProfilePhotoUrlAttribute(): ?string
     {
         if (!$this->profile_photo_path) {
