@@ -1,3 +1,10 @@
+/*
+ * PayTrack uses TWO deliberate design systems:
+ * - `navy` tokens: HR/Admin console (Login, Dashboard, Employees, Attendance, Payroll, Settings)
+ * - `portal` tokens: Employee Portal (Employee Dashboard, My Attendance, My Payslips, Leave Requests, My Profile)
+ * This is intentional brand separation between the admin tool and the employee-facing experience. 
+ * Do not mix `ui.*` (navy) components into portal pages or `portal.*` components into HR pages.
+ */
 import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
 
@@ -17,6 +24,15 @@ export default {
                     dark: '#141D45',
                     light: '#2C3B7D',
                 },
+                portal: {
+                    DEFAULT: '#6366F1', // Indigo 500
+                    dark: '#4F46E5',    // Indigo 600
+                    light: '#818CF8',   // Indigo 400
+                    tint: '#EEF2FF',    // Indigo 50
+                },
+            },
+            backgroundImage: {
+                'portal-gradient': 'linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%)',
             },
             fontFamily: {
                 sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],

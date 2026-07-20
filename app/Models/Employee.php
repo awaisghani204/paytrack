@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Concerns\BelongsToCompany;
@@ -45,6 +46,11 @@ class Employee extends Model
         return $this->belongsTo(Designation::class);
     }
 
+    public function leaveRequests(): HasMany
+    {
+        return $this->hasMany(LeaveRequest::class);
+    }
+
     public function attendances(): HasMany
     {
         return $this->hasMany(Attendance::class);
@@ -55,6 +61,11 @@ class Employee extends Model
         return $this->hasMany(Payslip::class);
     }
 
+    public function salaryComponents(): HasMany
+    {
+        return $this->hasMany(EmployeeSalaryComponent::class);
+    }
+
     public function getProfilePhotoUrlAttribute(): ?string
     {
         if (!$this->profile_photo_path) {
@@ -62,5 +73,10 @@ class Employee extends Model
         }
 
         return '/storage/' . ltrim($this->profile_photo_path, '/');
+    }
+
+    public function user(): HasOne
+    {
+        return $this->hasOne(User::class);
     }
 }
