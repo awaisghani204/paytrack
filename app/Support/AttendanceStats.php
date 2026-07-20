@@ -10,7 +10,7 @@ trait AttendanceStats
     /**
      * Count weekdays (Monday–Friday) between two Carbon dates, inclusive.
      */
-    protected function countWeekdays(Carbon $start, Carbon $end): int
+    public static function countWeekdays(Carbon $start, Carbon $end): int
     {
         $count = 0;
         foreach (CarbonPeriod::create($start, $end) as $date) {
@@ -29,7 +29,7 @@ trait AttendanceStats
      *   presentCount, absentCount, lateCount, onLeaveCount,
      *   attendanceRate (0–100 int), statusLabel, statusColor
      */
-    protected function computeAttendanceStats($attendances, int $totalWorkingDays): array
+    public static function computeAttendanceStats($attendances, int $totalWorkingDays): array
     {
         $presentCount  = $attendances->where('status', 'present')->count();
         $absentCount   = $attendances->where('status', 'absent')->count();
@@ -58,5 +58,46 @@ trait AttendanceStats
             'presentCount', 'absentCount', 'lateCount', 'onLeaveCount',
             'attendanceRate', 'statusLabel', 'statusColor'
         );
+    }
+
+    /**
+     * Compute comprehensive attendance statistics and breakdown for a specific employee.
+     */
+    public static function forEmployee(int $employeeId, string $year, string $month): array
+    {
+        $startDate = Carbon::createFromDate((int)$year, (int)$month, 1)->startOfMonth();
+        $endDate   = $startDate->copy()->endOfMonth();
+
+        $totalWorkingDays = self::countWeekdays($startDate, $endDate);
+
+        // Keyed by 'Y-m-d' for O(1) lookup when iterating the calendar.
+        $attendanceRecords = \App\Models\Attendance::where('employee_id', $employeeId)
+            ->whereBetween('date', [$startDate, $endDate])
+            ->orderBy('date')
+            ->get()
+            ->keyBy(fn($r) => Carbon::parse($r->date)->format('Y-m-d'));
+
+        // Build day-by-day weekday list for the month.
+        $dailyBreakdown = collect();
+        foreach (CarbonPeriod::create($startDate, $endDate) as $date) {
+            $key    = $date->format('Y-m-d');
+            $record = $attendanceRecords->get($key);
+
+            $dailyBreakdown->push([
+                'date'      => $date->clone(),
+                'status'    => $record?->status ?? null,   // null = "Not Marked"
+                'check_in'  => $record?->check_in_time,
+                'check_out' => $record?->check_out_time,
+                'isToday'   => $date->isToday(),
+                'isWeekend' => $date->isWeekend(),
+            ]);
+        }
+
+        $stats = self::computeAttendanceStats($attendanceRecords, $totalWorkingDays);
+
+        return array_merge($stats, [
+            'totalWorkingDays' => $totalWorkingDays,
+            'dailyBreakdown'   => $dailyBreakdown,
+        ]);
     }
 }

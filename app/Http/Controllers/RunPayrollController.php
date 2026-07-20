@@ -19,7 +19,7 @@ class RunPayrollController extends Controller
         $existingRun = PayrollRun::where('month', $monthParam)->first();
             
         if ($existingRun) {
-            return redirect()->route('payroll.index');
+            return redirect()->route('payroll.index', ['month' => $monthParam]);
         }
 
         DB::transaction(function () use ($monthParam, $selectedMonth) {
@@ -74,6 +74,6 @@ class RunPayrollController extends Controller
             });
         });
         
-        return redirect()->route('payroll.index');
+        return redirect()->route('payroll.index', ['month' => $monthParam]);
     }
 }
