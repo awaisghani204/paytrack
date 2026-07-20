@@ -11,6 +11,12 @@ use Livewire\Component;
 class Dashboard extends Component
 {
     public $showRequestModal = false;
+    public $selectedMonth;
+
+    public function mount()
+    {
+        $this->selectedMonth = Carbon::now()->format('Y-m');
+    }
 
     public function render()
     {
@@ -31,8 +37,19 @@ class Dashboard extends Component
             $greeting = 'evening';
         }
 
-        // Attendance Stats (This month)
-        $stats = \App\Support\AttendanceStats::forEmployee($employee->id, $now->year, $now->month);
+        // Selected Date Parsing
+        $selectedDate = Carbon::parse($this->selectedMonth . '-01');
+        $displayMonth = $selectedDate->format('F Y');
+
+        // Generate list of months for the filter (e.g., last 12 months)
+        $availableMonths = [];
+        for ($i = 0; $i < 12; $i++) {
+            $m = Carbon::now()->startOfMonth()->subMonths($i);
+            $availableMonths[$m->format('Y-m')] = $m->format('F Y');
+        }
+
+        // Attendance Stats (Selected month)
+        $stats = \App\Support\AttendanceStats::forEmployee($employee->id, $selectedDate->year, $selectedDate->month);
         
         $presentCount = $stats['presentCount'];
         $absentCount = $stats['absentCount'];
@@ -41,11 +58,12 @@ class Dashboard extends Component
         $attendanceRate = $stats['attendanceRate'];
         $dailyBreakdown = $stats['dailyBreakdown'];
 
-        // Latest Payslip
-        $latestPayslip = Payslip::with('payrollRun')
+        // Recent Payslips
+        $recentPayslips = Payslip::with('payrollRun')
             ->where('employee_id', $employee->id)
             ->latest('id')
-            ->first();
+            ->take(3)
+            ->get();
 
         // Pending Leave Count
         $pendingLeaveCount = LeaveRequest::where('employee_id', $employee->id)
@@ -89,15 +107,18 @@ class Dashboard extends Component
 
         return view('livewire.employee.dashboard', compact(
             'greeting',
+            'employee',
             'presentCount',
             'absentCount',
             'lateCount',
             'onLeaveCount',
             'attendanceRate',
             'dailyBreakdown',
-            'latestPayslip',
+            'recentPayslips',
             'pendingLeaveCount',
-            'recentActivity'
+            'recentActivity',
+            'availableMonths',
+            'displayMonth'
         ))->layout('layouts.employee', ['title' => 'Dashboard']);
     }
 }

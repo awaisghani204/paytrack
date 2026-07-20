@@ -21,6 +21,11 @@ Route::middleware(['auth', 'no-cache'])->group(function () {
         Route::view('/employees', 'employees.index')->name('employees.index');
         Route::view('/employees/create', 'employees.create')->name('employees.create');
 
+        // Projects/Tasks
+        Route::get('/tasks', \App\Livewire\TaskList::class)->name('tasks.index');
+        Route::get('/tasks/create', \App\Livewire\TaskCreate::class)->name('tasks.create');
+        Route::get('/tasks/{task}/detail', \App\Livewire\TaskDetail::class)->name('tasks.detail');
+
         // Attendance
         Route::view('/attendance/summary', 'attendance.summary')->name('attendance.summary');
         Route::view('/attendance', 'attendance.index')->name('attendance.index');
@@ -46,11 +51,14 @@ Route::middleware(['auth', 'no-cache'])->group(function () {
         Route::get('/leave-requests', \App\Livewire\Employee\MyLeaveRequests::class)->name('leave-requests');
         Route::get('/attendance', \App\Livewire\Employee\MyAttendance::class)->name('attendance');
         Route::get('/payslips', \App\Livewire\Employee\MyPayslips::class)->name('payslips');
+        Route::get('/tasks', \App\Livewire\Employee\MyTasks::class)->name('tasks');
+        Route::get('/tasks/{assignment}/show', \App\Livewire\Employee\TaskShow::class)->name('tasks.show');
         Route::get('/profile', \App\Livewire\Employee\MyProfile::class)->name('profile');
     });
 
     // Shared Routes (Applies to all authenticated users)
     Route::get('/payroll/payslip/{payslip}', [\App\Http\Controllers\PayslipController::class, 'show'])->name('payroll.payslip.show');
+    Route::get('/task-files/{taskFile}/download', [\App\Http\Controllers\TaskFileController::class, 'download'])->name('task-files.download');
     
     Route::middleware(['role:admin'])->prefix('settings')->name('settings.')->group(function () {
         Route::get('/company', \App\Livewire\CompanyProfile::class)->name('company');

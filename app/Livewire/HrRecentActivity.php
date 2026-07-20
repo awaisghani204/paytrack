@@ -23,12 +23,29 @@ class HrRecentActivity extends Component
                 ];
             });
             
-        $recentActivity = collect($leaveRequests)
+        $taskSubmissions = \App\Models\TaskAssignment::with(['employee', 'task'])
+            ->where('status', 'submitted')
+            ->latest('submitted_at')
+            ->take(5)
+            ->get()
+            ->map(function ($ta) {
+                return (object)[
+                    'type' => 'task_submitted',
+                    'description' => "{$ta->employee->full_name} submitted work for \"{$ta->task->title}\"",
+                    'timestamp' => $ta->submitted_at->diffForHumans(),
+                    'created_at' => $ta->submitted_at,
+                    'url' => route('tasks.detail', $ta->task_id)
+                ];
+            });
+
+        $recentActivity = $leaveRequests->concat($taskSubmissions)
             ->sortByDesc('created_at')
             ->take(5)
             ->values()
             ->all();
 
-        return view('livewire.hr-recent-activity', compact('recentActivity'));
+        return view('livewire.hr-recent-activity', [
+            'recentActivity' => $recentActivity
+        ]);
     }
 }
