@@ -1,4 +1,4 @@
-@props(['title', 'showSearch' => true])
+@props(['title', 'showSearch' => true, 'headerActions' => null])
 
 <header class="sticky top-0 z-10 bg-white border-b border-gray-200 h-16 flex items-center justify-between px-6 shrink-0">
     <!-- Left side -->
@@ -37,12 +37,14 @@
 
         <!-- Right side icons & user profile -->
         <div class="flex items-center gap-4">
-            <!-- Notifications -->
-            <button type="button" class="p-2 text-gray-400 hover:text-gray-500 hover:bg-gray-100 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy transition-colors" aria-label="Notifications">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
-                </svg>
-            </button>
+            <!-- Optional page-specific header actions (e.g., month selector) -->
+            @if($headerActions)
+                {{ $headerActions }}
+            @endif
+
+            <div class="ml-4 flex items-center md:ml-6 gap-3">
+                <livewire:notification-bell />
+            </div>
 
             <!-- Help -->
             <button type="button" class="p-2 text-gray-400 hover:text-gray-500 hover:bg-gray-100 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy transition-colors" aria-label="Help">
@@ -254,8 +256,17 @@
                             'Accept': 'application/json',
                         },
                         body: formData,
-                    }).then(() => {
-                        window.location.reload();
+                    }).then(async (response) => {
+                        if (response.ok) {
+                            window.location.reload();
+                        } else {
+                            const data = await response.json().catch(() => ({}));
+                            alert(data.message || 'Upload failed. The image might be too large (max 3MB).');
+                            window.adminPhotoCropper.close();
+                        }
+                    }).catch(error => {
+                        alert('A network error occurred during upload.');
+                        window.adminPhotoCropper.close();
                     });
                 }, 'image/jpeg', 0.92);
             }

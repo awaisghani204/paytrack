@@ -19,7 +19,7 @@ class RunPayrollController extends Controller
         $existingRun = PayrollRun::where('month', $monthParam)->first();
             
         if ($existingRun) {
-            return redirect()->route('payroll.index');
+            return redirect()->route('payroll.index', ['month' => $monthParam]);
         }
 
         DB::transaction(function () use ($monthParam, $selectedMonth) {
@@ -41,7 +41,7 @@ class RunPayrollController extends Controller
                 $perDayRate = $employee->monthly_salary / $workingDays;
                 $deductions = round($perDayRate * $absences, 2);
 
-                Payslip::create([
+                $payslip = Payslip::create([
                     'employee_id' => $employee->id,
                     'payroll_run_id' => $run->id,
                     'base_salary' => $employee->monthly_salary,
@@ -50,11 +50,30 @@ class RunPayrollController extends Controller
                     'overtime_hours' => 0,
                     'overtime_amount' => 0,
                     'manual_adjustment' => 0,
-                    'net_pay' => $employee->monthly_salary - $deductions,
+                    'net_pay' => 0, // calculated below
+                ]);
+                
+                $totalEarnings = 0;
+                foreach ($employee->salaryComponents as $esc) {
+                    \App\Models\PayslipComponent::create([
+                        'payslip_id' => $payslip->id,
+                        'salary_component_id' => $esc->salary_component_id,
+                        'name' => $esc->salaryComponent->name,
+                        'type' => $esc->salaryComponent->type,
+                        'amount' => $esc->amount,
+                    ]);
+                    
+                    if ($esc->salaryComponent->type === 'earning') {
+                        $totalEarnings += $esc->amount;
+                    }
+                }
+                
+                $payslip->update([
+                    'net_pay' => $employee->monthly_salary + $totalEarnings - $deductions,
                 ]);
             });
         });
         
-        return redirect()->route('payroll.index');
+        return redirect()->route('payroll.index', ['month' => $monthParam]);
     }
 }
