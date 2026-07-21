@@ -61,7 +61,7 @@
                                     @endphp
 
                                     @foreach($navItems as $item)
-                                        <a href="{{ route($item['route']) }}" 
+                                        <a href="{{ route($item['route']) }}" wire:navigate
                                            class="relative flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-xl transition-all duration-200 
                                                   {{ request()->routeIs($item['pattern']) 
                                                       ? 'text-portal bg-portal-tint/60 shadow-sm' 
@@ -129,7 +129,7 @@
                                             <p class="text-sm font-semibold text-gray-900 truncate">{{ auth()->user()->company->name ?? 'Company' }}</p>
                                         </div>
 
-                                        <a href="{{ route('employee.profile') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-portal transition-colors font-medium" role="menuitem">
+                                        <a href="{{ route('employee.profile') }}" wire:navigate class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-portal transition-colors font-medium" role="menuitem">
                                             <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>
                                             My Profile
                                         </a>
@@ -172,7 +172,7 @@
                      @click.outside="mobileNavOpen = false">
                     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 space-y-1">
                         @foreach($navItems as $item)
-                            <a href="{{ route($item['route']) }}" 
+                            <a href="{{ route($item['route']) }}" wire:navigate
                                class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all
                                       {{ request()->routeIs($item['pattern']) 
                                           ? 'text-portal bg-portal-tint/60' 
@@ -186,7 +186,7 @@
                         @endforeach
 
                         <div class="border-t border-gray-100 my-3 pt-3">
-                            <a href="{{ route('employee.profile') }}" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all {{ request()->routeIs('employee.profile*') ? 'text-portal bg-portal-tint/60' : '' }}"
+                            <a href="{{ route('employee.profile') }}" wire:navigate class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all {{ request()->routeIs('employee.profile*') ? 'text-portal bg-portal-tint/60' : '' }}"
                                @click="mobileNavOpen = false">
                                 <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />

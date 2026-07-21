@@ -23,7 +23,7 @@
     <!-- Nav Section -->
     <nav class="flex-1 px-3 space-y-1 overflow-y-auto">
         <!-- Dashboard -->
-        <a href="{{ route('dashboard') }}" 
+        <a href="{{ route('dashboard') }}" wire:navigate
            class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors relative {{ request()->routeIs('dashboard') ? 'bg-navy-light/40 text-white' : 'text-gray-300 hover:bg-navy-light/20 hover:text-white' }}">
             @if(request()->routeIs('dashboard'))
                 <div class="absolute left-0 top-0 bottom-0 w-1 bg-green-400 rounded-r-md"></div>
@@ -35,7 +35,7 @@
         </a>
 
         <!-- Employees -->
-        <a href="{{ route('employees.index') }}" 
+        <a href="{{ route('employees.index') }}" wire:navigate
            class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors relative {{ request()->routeIs('employees.*') ? 'bg-navy-light/40 text-white' : 'text-gray-300 hover:bg-navy-light/20 hover:text-white' }}">
             @if(request()->routeIs('employees.*'))
                 <div class="absolute left-0 top-0 bottom-0 w-1 bg-green-400 rounded-r-md"></div>
@@ -45,40 +45,47 @@
             </svg>
             Employees
         </a>
-        <!-- Leave Requests -->
-        <a href="{{ route('leave-requests.index') }}" 
-           class="group flex items-center px-3 py-2.5 text-sm font-medium rounded-md transition-colors {{ request()->routeIs('leave-requests.*') ? 'bg-white/10 text-white relative after:absolute after:left-0 after:top-0 after:bottom-0 after:w-1 after:bg-blue-400 after:rounded-r-md' : 'text-gray-300 hover:bg-white/5 hover:text-white' }}">
-            <svg class="mr-3 h-5 w-5 shrink-0 {{ request()->routeIs('leave-requests.*') ? 'text-blue-400' : 'text-gray-400 group-hover:text-gray-300' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2.m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-            Leave Requests
-        </a>
+
         <!-- Attendance (expandable) -->
-        <x-layout.sidebar-dropdown activePattern="attendance.*" label="Attendance">
+        <x-layout.sidebar-dropdown :activePattern="['attendance.*', 'attendance-requests.*', 'leave-requests.*']" label="Attendance">
             <x-slot:icon>
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
                 </svg>
             </x-slot:icon>
 
-            <a href="{{ route('attendance.index') }}"
+            <a href="{{ route('attendance.index') }}" wire:navigate
                class="flex items-center gap-2 rounded-md pl-11 pr-3 py-2 text-sm transition-colors {{ request()->routeIs('attendance.index') ? 'text-white font-medium' : 'text-gray-400 hover:text-white' }}">
                 @if(request()->routeIs('attendance.index'))
                     <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>
                 @endif
                 Daily Attendance
             </a>
-            <a href="{{ route('attendance.summary') }}"
+            <a href="{{ route('attendance.summary') }}" wire:navigate
                class="flex items-center gap-2 rounded-md pl-11 pr-3 py-2 text-sm transition-colors {{ request()->routeIs('attendance.summary') ? 'text-white font-medium' : 'text-gray-400 hover:text-white' }}">
                 @if(request()->routeIs('attendance.summary'))
                     <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>
                 @endif
                 Attendance Summary
             </a>
+            <a href="{{ route('attendance-requests.index') }}" wire:navigate
+               class="flex items-center gap-2 rounded-md pl-11 pr-3 py-2 text-sm transition-colors {{ request()->routeIs('attendance-requests.index') ? 'text-white font-medium' : 'text-gray-400 hover:text-white' }}">
+                @if(request()->routeIs('attendance-requests.index'))
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>
+                @endif
+                Attendance Requests
+            </a>
+            <a href="{{ route('leave-requests.index') }}" wire:navigate
+               class="flex items-center gap-2 rounded-md pl-11 pr-3 py-2 text-sm transition-colors {{ request()->routeIs('leave-requests.index') ? 'text-white font-medium' : 'text-gray-400 hover:text-white' }}">
+                @if(request()->routeIs('leave-requests.index'))
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>
+                @endif
+                Leave Requests
+            </a>
         </x-layout.sidebar-dropdown>
 
         <!-- Projects -->
-        <a href="{{ route('tasks.index') }}" 
+        <a href="{{ route('tasks.index') }}" wire:navigate
            class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors relative {{ request()->routeIs('tasks.*') ? 'bg-navy-light/40 text-white' : 'text-gray-300 hover:bg-navy-light/20 hover:text-white' }}">
             @if(request()->routeIs('tasks.*'))
                 <div class="absolute left-0 top-0 bottom-0 w-1 bg-green-400 rounded-r-md"></div>
@@ -90,7 +97,7 @@
         </a>
 
         <!-- Payroll -->
-        <a href="{{ route('payroll.index') }}" 
+        <a href="{{ route('payroll.index') }}" wire:navigate
            class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors relative {{ request()->routeIs('payroll.*') ? 'bg-navy-light/40 text-white' : 'text-gray-300 hover:bg-navy-light/20 hover:text-white' }}">
             @if(request()->routeIs('payroll.*'))
                 <div class="absolute left-0 top-0 bottom-0 w-1 bg-green-400 rounded-r-md"></div>
@@ -111,28 +118,28 @@
                 </svg>
             </x-slot:icon>
 
-            <a href="{{ route('settings.company') }}"
+            <a href="{{ route('settings.company') }}" wire:navigate
                class="flex items-center gap-2 rounded-md pl-11 pr-3 py-2 text-sm transition-colors {{ request()->routeIs('settings.company') ? 'text-white font-medium' : 'text-gray-400 hover:text-white' }}">
                 @if(request()->routeIs('settings.company'))
                     <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>
                 @endif
                 Company Profile
             </a>
-            <a href="{{ route('settings.departments') }}"
+            <a href="{{ route('settings.departments') }}" wire:navigate
                class="flex items-center gap-2 rounded-md pl-11 pr-3 py-2 text-sm transition-colors {{ request()->routeIs('settings.departments') ? 'text-white font-medium' : 'text-gray-400 hover:text-white' }}">
                 @if(request()->routeIs('settings.departments'))
                     <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>
                 @endif
                 Departments
             </a>
-            <a href="{{ route('settings.designations') }}"
+            <a href="{{ route('settings.designations') }}" wire:navigate
                class="flex items-center gap-2 rounded-md pl-11 pr-3 py-2 text-sm transition-colors {{ request()->routeIs('settings.designations') ? 'text-white font-medium' : 'text-gray-400 hover:text-white' }}">
                 @if(request()->routeIs('settings.designations'))
                     <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>
                 @endif
                 Designations
             </a>
-            <a href="{{ route('settings.salary-components') }}"
+            <a href="{{ route('settings.salary-components') }}" wire:navigate
                class="flex items-center gap-2 rounded-md pl-11 pr-3 py-2 text-sm transition-colors {{ request()->routeIs('settings.salary-components') ? 'text-white font-medium' : 'text-gray-400 hover:text-white' }}">
                 @if(request()->routeIs('settings.salary-components'))
                     <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>
@@ -145,7 +152,7 @@
 
     <!-- Bottom Section -->
     <div class="p-4 mt-auto border-t border-navy-light/30">
-        <form method="POST" action="{{ route('payroll.run') }}">
+        <form method="POST" action="{{ route('payroll.run') }}" onsubmit="return confirm('Run payroll for {{ now()->format('F Y') }}? This will generate payslips for all active employees and cannot be undone for this period.')">
             @csrf
             <button type="submit" class="w-full flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 text-white rounded-md py-2.5 font-medium text-sm transition-colors">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">

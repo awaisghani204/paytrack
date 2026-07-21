@@ -1,4 +1,4 @@
-<x-guest-layout>
+<div>
     {{-- 1. Logo --}}
     <div class="mb-8 flex justify-center">
         <x-logo />
@@ -121,4 +121,4 @@
             <a href="{{ route('login') }}" class="font-medium text-navy hover:underline">Log in</a>
         </p>
     </div>
-</x-guest-layout>
+</div>

@@ -1,4 +1,4 @@
-<div class="relative" wire:poll.10s x-data="{ open: @entangle('open') }" @click.outside="open = false">
+<div class="relative" wire:poll.30s x-data="{ open: @entangle('open') }" @click.outside="open = false">
     <button wire:click="toggle" class="relative p-2 text-gray-400 hover:text-gray-500 rounded-full hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2">
         <span class="sr-only">View notifications</span>
         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">

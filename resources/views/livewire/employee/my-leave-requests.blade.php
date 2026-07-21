@@ -1,8 +1,15 @@
 <div>
-    <div class="mb-6 flex justify-end">
-        <x-portal.button variant="primary" wire:click="$set('showRequestModal', true)">
-            Request Leave
-        </x-portal.button>
+    <!-- HEADER ROW -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">My Leave Requests</h1>
+            <p class="text-sm text-gray-500 mt-2 font-medium">Manage and track the status of your time off.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <x-portal.button variant="primary" wire:click="$set('showRequestModal', true)">
+                Request Leave
+            </x-portal.button>
+        </div>
     </div>
 
     <x-portal.card>

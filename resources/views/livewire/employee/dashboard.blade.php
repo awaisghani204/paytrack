@@ -47,31 +47,41 @@
                 </div>
                 
                 <!-- The Chart -->
-                <div class="flex-1 flex items-end justify-between gap-0.5 mt-auto h-56 w-full" aria-hidden="true">
-                    @foreach($dailyBreakdown as $day)
-                        @php
-                            if ($day['status'] === 'present') {
-                                $barColor = 'bg-emerald-500'; 
-                            } elseif ($day['status'] === 'absent') {
-                                $barColor = 'bg-red-500';
-                            } elseif ($day['status'] === 'on_leave') {
-                                $barColor = 'bg-gray-400'; 
-                            } elseif ($day['status'] === 'late') {
-                                $barColor = 'bg-amber-400'; 
-                            } else {
-                                $barColor = 'bg-gray-200'; 
-                            }
-                        @endphp
-                        
-                        <div class="flex flex-col items-center flex-1 h-full gap-1 min-w-0">
-                            <div class="w-full rounded-md {{ $barColor }} transition-colors duration-300 flex-1 hover:opacity-80"
-                                 title="{{ $day['date']->format('M j') }}: {{ $day['status'] ? ucfirst(str_replace('_', ' ', $day['status'])) : ($day['isWeekend'] ? 'Weekend' : 'No data') }}"></div>
-                            <div class="flex flex-col items-center text-center leading-tight mt-1 h-8">
-                                <span class="text-xs text-gray-700 font-bold">{{ $day['date']->format('j') }}</span>
-                                <span class="text-[10px] text-gray-400 italic">{{ $day['date']->format('D') }}</span>
+                <div class="w-full overflow-x-auto custom-scrollbar mt-auto">
+                    <div class="flex items-end justify-between gap-1 h-56 min-w-[600px] pb-2" aria-hidden="true">
+                        @foreach($dailyBreakdown as $day)
+                            @php
+                                if ($day['status'] === 'present') {
+                                    $barColor = 'bg-emerald-500'; 
+                                } elseif ($day['status'] === 'absent') {
+                                    $barColor = 'bg-red-500';
+                                } elseif ($day['status'] === 'on_leave') {
+                                    $barColor = 'bg-gray-400'; 
+                                } elseif ($day['status'] === 'late') {
+                                    $barColor = 'bg-amber-400'; 
+                                } else {
+                                    $barColor = 'bg-gray-200'; 
+                                }
+
+                                $tooltip = $day['date']->format('M j') . ' - ' . ($day['status'] ? ucfirst(str_replace('_', ' ', $day['status'])) : ($day['isWeekend'] ? 'Weekend' : 'No data'));
+                                if ($day['check_in']) {
+                                    $tooltip .= '&#10;In: ' . \Carbon\Carbon::parse($day['check_in'])->format('h:i A');
+                                    if ($day['check_out']) {
+                                        $tooltip .= '&#10;Out: ' . \Carbon\Carbon::parse($day['check_out'])->format('h:i A');
+                                    }
+                                }
+                            @endphp
+                            
+                            <div class="flex flex-col items-center flex-1 h-full gap-1 min-w-[16px]">
+                                <div class="w-full rounded-md {{ $barColor }} transition-colors duration-300 flex-1 hover:opacity-80"
+                                     title="{!! $tooltip !!}"></div>
+                                <div class="flex flex-col items-center text-center leading-tight mt-1 h-8">
+                                    <span class="text-xs text-gray-700 font-bold">{{ $day['date']->format('j') }}</span>
+                                    <span class="text-[10px] text-gray-400 italic">{{ $day['date']->format('D') }}</span>
+                                </div>
                             </div>
-                        </div>
-                    @endforeach
+                        @endforeach
+                    </div>
                 </div>
 
                 <!-- Legend -->

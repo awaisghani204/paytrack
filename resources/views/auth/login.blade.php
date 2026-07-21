@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :is-employee="$isEmployee ?? false">
     {{-- 1. Logo --}}
     <div class="mb-8 flex justify-center">
         <x-logo />
@@ -17,6 +17,8 @@
         <form method="POST" action="{{ route('login') }}" class="mt-6 space-y-5"
               x-data="{ submitting: false }" @submit="submitting = true">
             @csrf
+            
+            <input type="hidden" name="login_type" value="{{ isset($isEmployee) && $isEmployee ? 'employee' : 'hr' }}">
 
             {{-- Session Status (e.g. password reset confirmation) --}}
             @if (session('status'))
@@ -63,10 +65,11 @@
                     <input
                         id="password"
                         name="password"
-                        :type="show ? 'text' : 'password'"
+                        type="password"
+                        x-bind:type="show ? 'text' : 'password'"
                         placeholder="••••••••"
                         autocomplete="current-password"
-                        class="w-full rounded-md border bg-white px-3 py-2.5 pr-10 text-sm text-gray-900 placeholder:text-gray-400 transition-colors focus:outline-none focus:ring-2 {{ $errors->has('password') ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20' : 'border-gray-300 focus:border-navy focus:ring-navy/20' }}"
+                        class="w-full rounded-full border bg-white px-4 py-2.5 pr-10 text-sm text-gray-900 placeholder:text-gray-400 transition-colors focus:outline-none focus:ring-2 {{ $errors->has('password') ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20' : 'border-gray-300 focus:border-navy focus:ring-navy/20' }}"
                     />
                     <button
                         type="button"

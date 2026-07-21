@@ -35,7 +35,7 @@ export default {
                 'portal-gradient': 'linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%)',
             },
             fontFamily: {
-                sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                sans: ['Google Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
             },
             boxShadow: {
                 card: '0 1px 2px rgba(16,24,40,0.04), 0 4px 12px rgba(16,24,40,0.06)',

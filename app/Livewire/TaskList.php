@@ -29,6 +29,7 @@ class TaskList extends Component
                     $query->where('status', 'submitted');
                 }
             ])
+            ->with('assignments.employee')
             ->latest()
             ->paginate(10);
 

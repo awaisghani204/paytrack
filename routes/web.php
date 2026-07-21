@@ -30,6 +30,7 @@ Route::middleware(['auth', 'no-cache'])->group(function () {
         Route::view('/attendance/summary', 'attendance.summary')->name('attendance.summary');
         Route::view('/attendance', 'attendance.index')->name('attendance.index');
         Route::get('/attendance/{employeeId}/detail', \App\Livewire\EmployeeAttendanceDetail::class)->name('attendance.employee-detail');
+        Route::get('/attendance-requests', \App\Livewire\HrAttendanceRequests::class)->name('attendance-requests.index');
         Route::post('/attendance/mark-today', function () {
             return redirect()->route('attendance.index');
         })->name('attendance.mark-today');
@@ -58,6 +59,7 @@ Route::middleware(['auth', 'no-cache'])->group(function () {
 
     // Shared Routes (Applies to all authenticated users)
     Route::get('/payroll/payslip/{payslip}', [\App\Http\Controllers\PayslipController::class, 'show'])->name('payroll.payslip.show');
+    Route::get('/payroll/payslip/{payslip}/download', [\App\Http\Controllers\PayslipController::class, 'download'])->name('payroll.payslip.download');
     Route::get('/task-files/{taskFile}/download', [\App\Http\Controllers\TaskFileController::class, 'download'])->name('task-files.download');
     
     Route::middleware(['role:admin'])->prefix('settings')->name('settings.')->group(function () {

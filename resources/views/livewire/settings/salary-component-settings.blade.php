@@ -28,16 +28,16 @@
                 <div class="flex gap-3 items-end">
                     <div class="flex-1 max-w-sm">
                         <label for="newComponentName" class="sr-only">Component Name</label>
-                        <input type="text" id="newComponentName" wire:model="newComponentName" placeholder="New Component Name" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm">
+                        <input type="text" id="newComponentName" wire:model="newComponentName" placeholder="New Component Name" class="block w-full rounded-full border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm px-4">
                     </div>
                     <div class="w-48">
                         <label for="newComponentType" class="sr-only">Type</label>
-                        <select id="newComponentType" wire:model="newComponentType" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm">
+                        <select id="newComponentType" wire:model="newComponentType" class="block w-full rounded-full border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm px-4">
                             <option value="earning">Earning</option>
                             <option value="deduction">Deduction</option>
                         </select>
                     </div>
-                    <button type="submit" class="inline-flex justify-center rounded-md border border-transparent bg-navy py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-navy-dark focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 disabled:opacity-50" wire:loading.attr="disabled" wire:target="addComponent">
+                    <button type="submit" class="inline-flex justify-center rounded-full border border-transparent bg-navy py-2 px-5 text-sm font-medium text-white shadow-sm hover:bg-navy-dark focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 disabled:opacity-50 transition-colors" wire:loading.attr="disabled" wire:target="addComponent">
                         Add Component
                     </button>
                 </div>
@@ -66,7 +66,7 @@
                                 <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-6">
                                     @if($editingId === $component->id)
                                         <div class="flex flex-col gap-1">
-                                            <input type="text" wire:model="editingName" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm">
+                                            <input type="text" wire:model="editingName" class="block w-full rounded-full border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm px-3">
                                             @error('editingName') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
                                         </div>
                                     @else
@@ -75,7 +75,7 @@
                                 </td>
                                 <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                     @if($editingId === $component->id)
-                                        <select wire:model="editingType" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm">
+                                        <select wire:model="editingType" class="block w-full rounded-full border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm px-3">
                                             <option value="earning">Earning</option>
                                             <option value="deduction">Deduction</option>
                                         </select>

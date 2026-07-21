@@ -6,7 +6,7 @@
             <p class="text-sm text-gray-500 mt-1">Manage assigned tasks and monitor completion progress.</p>
         </div>
         <div class="mt-4 sm:mt-0">
-            <a href="{{ route('tasks.create') }}" class="inline-flex items-center justify-center rounded-xl border border-transparent bg-navy px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-navy-light focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 transition-all">
+            <a href="{{ route('tasks.create') }}" class="inline-flex items-center justify-center rounded-full border border-transparent bg-navy px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-navy-light focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 transition-all">
                 <svg class="mr-2 -ml-1 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                 </svg>
@@ -27,7 +27,7 @@
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
             </div>
-            <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search tasks..." class="pl-10 block w-full rounded-xl border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm">
+            <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search tasks..." class="pl-10 block w-full rounded-full border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm">
         </div>
     </div>
 

@@ -1,7 +1,7 @@
 <div>
     <!-- TOP SELECTOR (Always visible if there's any history) -->
     @if(isset($availablePeriods) && $availablePeriods->isNotEmpty())
-        <div class="mb-4 flex items-center gap-3 bg-white p-3 rounded-xl border border-gray-100 shadow-sm inline-flex">
+        <div class="mb-4 flex items-center gap-3 bg-white p-3 rounded-full border border-gray-100 shadow-sm inline-flex">
             <span class="text-sm font-medium text-gray-500">Select Pay Period:</span>
             <div class="relative inline-flex items-center gap-1.5">
                 <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -15,7 +15,7 @@
             </div>
         </div>
     @else
-        <div class="mb-4 flex items-center gap-3 bg-white p-3 rounded-xl border border-gray-100 shadow-sm inline-flex">
+        <div class="mb-4 flex items-center gap-3 bg-white p-3 rounded-full border border-gray-100 shadow-sm inline-flex">
             <span class="text-sm font-medium text-gray-500">Current Period:</span>
             <span class="text-sm font-semibold text-gray-700">{{ \Carbon\Carbon::createFromFormat('Y-m', $selectedPeriod)->format('F Y') }}</span>
         </div>
@@ -76,18 +76,18 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                     </div>
-                    <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search employees..." class="pl-10 block w-full rounded-md border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm h-[38px]">
+                    <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search employees..." class="pl-10 block w-full rounded-full border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm h-[38px] transition-colors">
                 </div>
                 
-                <div x-data="{ open: false }" class="relative">
-                    <button @click="open = !open" @click.away="open = false" type="button" class="inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 h-[38px]">
+                <div x-data="{ open: false }" @click.outside="open = false" class="relative">
+                    <button @click="open = !open" type="button" class="inline-flex items-center justify-center rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 h-[38px] transition-colors">
                         <svg class="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                         </svg>
                         Filters
                     </button>
                     
-                    <div x-show="open" style="display: none;" class="absolute left-0 z-30 mt-2 w-56 origin-top-left rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none p-3">
+                    <div x-show="open" style="display: none;" x-transition class="absolute left-0 z-50 mt-2 w-56 origin-top-left rounded-xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none p-3">
                         <label class="block text-xs font-medium text-gray-700 mb-1">Department</label>
                         <select wire:model.live="departmentFilter" class="mt-1 block w-full rounded-md border-gray-300 text-sm focus:border-navy focus:ring-navy">
                             <option value="">All Departments</option>
@@ -174,8 +174,8 @@
                                         
                                         @if($payrollRun->isEditable())
                                             <div x-show="editing" style="display: none;" class="flex items-center gap-2 mt-1">
-                                                <input type="number" x-model="hrs" class="w-16 rounded border-gray-300 text-xs py-1 px-2 focus:ring-navy focus:border-navy" placeholder="Hrs">
-                                                <input type="number" x-model="amt" class="w-24 rounded border-gray-300 text-xs py-1 px-2 focus:ring-navy focus:border-navy" placeholder="Amount">
+                                                <input type="number" x-model="hrs" class="w-16 rounded-full border-gray-300 text-xs py-1 px-2.5 focus:ring-navy focus:border-navy" placeholder="Hrs">
+                                                <input type="number" x-model="amt" class="w-24 rounded-full border-gray-300 text-xs py-1 px-2.5 focus:ring-navy focus:border-navy" placeholder="Amount">
                                                 <button @click="$wire.updateOvertime({{ $payslip->id }}, hrs, amt); editing = false;" class="text-green-600 hover:text-green-800">
                                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
                                                 </button>

@@ -81,7 +81,30 @@ class DashboardController extends Controller
             ->values()
             ->all();
 
-        $upcomingTasks = []; // empty array for now
+        // Fetch nearest upcoming tasks that are due today or in the future
+        // We exclude tasks where all assignments have been submitted.
+        $upcomingTasksRaw = \App\Models\Task::where('due_date', '>=', $now->startOfDay())
+            ->where(function ($query) {
+                $query->doesntHave('assignments')
+                      ->orWhereHas('assignments', function ($q) {
+                          $q->where('status', 'assigned');
+                      });
+            })
+            ->orderBy('due_date', 'asc')
+            ->take(5)
+            ->get();
+            
+        $upcomingTasks = $upcomingTasksRaw->map(function ($task) use ($now) {
+            $daysUntilDue = $now->startOfDay()->diffInDays($task->due_date->startOfDay(), false);
+            
+            return (object)[
+                'title' => $task->title,
+                'description' => $task->description,
+                'is_urgent' => $daysUntilDue <= 2,
+                'due_label' => $daysUntilDue === 0 ? 'Today' : ($daysUntilDue === 1 ? 'Tomorrow' : $task->due_date->format('M j')),
+                'id' => $task->id
+            ];
+        });
 
         $lastSyncText = 'Just now';
 

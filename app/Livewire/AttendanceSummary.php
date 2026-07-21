@@ -198,8 +198,12 @@ class AttendanceSummary extends Component
 
         // --- Top stat cards (DB-level aggregates) ---
 
-        // Get all active employee IDs for scoping
-        $activeEmployeeIds = Employee::where('status', 'active')->pluck('id');
+        // Get all active employee IDs for scoping (respecting filters)
+        $activeEmployeeIds = Employee::query()
+            ->where('status', 'active')
+            ->when($this->search, fn($q) => $q->where('full_name', 'like', '%' . $this->search . '%'))
+            ->when($this->departmentFilter, fn($q) => $q->where('department_id', $this->departmentFilter))
+            ->pluck('id');
 
         // Late arrivals count
         $lateArrivals = Attendance::whereIn('employee_id', $activeEmployeeIds)

@@ -117,7 +117,7 @@
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                     <svg class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                                 </div>
-                                <input type="text" x-model="search" placeholder="Search employees..." class="pl-9 block w-full rounded-xl border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-xs">
+                                <input type="text" x-model="search" placeholder="Search employees..." class="pl-9 block w-full rounded-full border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-xs">
                             </div>
 
                             <div class="max-h-[400px] overflow-y-auto custom-scrollbar -mx-2 px-2 space-y-1">
@@ -145,10 +145,10 @@
         </div>
 
         <div class="mt-6 flex justify-end gap-3 pt-6 border-t border-gray-200">
-            <a href="{{ route('tasks.index') }}" class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 transition-all">
+            <a href="{{ route('tasks.index') }}" class="inline-flex items-center justify-center rounded-full border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 transition-all">
                 Cancel
             </a>
-            <x-ui.button variant="primary" type="submit" wire:loading.attr="disabled" wire:target="save">
+            <x-ui.button variant="primary" type="submit" width="w-auto" wire:loading.attr="disabled" wire:target="save">
                 <svg wire:loading wire:target="save" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                 Assign Task
             </x-ui.button>

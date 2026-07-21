@@ -17,7 +17,7 @@ class LeaveRequestForm extends Component
         return [
             'startDate' => 'required|date|after_or_equal:today',
             'endDate' => 'required|date|after_or_equal:startDate',
-            'reason' => 'required|string|min:10|max:500',
+            'reason' => 'required|string|min:10|max:300',
         ];
     }
 

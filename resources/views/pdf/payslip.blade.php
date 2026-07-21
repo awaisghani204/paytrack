@@ -228,17 +228,19 @@ $totalDeductions = $deductionsComponents->sum('amount')
 </head>
 <body>
 
+    @if(!isset($isPdf))
     <div class="print-actions">
         <a href="{{ route('employee.dashboard') }}" class="btn btn-secondary">
             Back to Dashboard
         </a>
-        <button onclick="window.print()" class="btn btn-primary">
+        <a href="{{ route('payroll.payslip.download', $payslip->id) }}" class="btn btn-primary">
             <svg style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.617 0-1.11-.476-1.12-1.227L6.34 18m11.318-4.171a3.11 3.11 0 01-3.678-3.678V6.12m-6.72 3.618a3.11 3.11 0 013.658-3.658V6.12m0 0a3 3 0 013-3h2.25a3 3 0 013 3v3.83" />
             </svg>
-            Print / Save as PDF
-        </button>
+            Download PDF
+        </a>
     </div>
+    @endif
 
     <div class="payslip-container">
         <!-- 1. Header Container -->
@@ -377,10 +379,5 @@ $totalDeductions = $deductionsComponents->sum('amount')
         </div>
     </div>
 
-    <script>
-        window.onload = function() {
-            window.print();
-        }
-    </script>
 </body>
 </html>

@@ -27,9 +27,9 @@
             <form wire:submit="addDesignation" class="mb-6 flex gap-3 items-end">
                 <div class="flex-1 max-w-sm">
                     <label for="newDesignationTitle" class="sr-only">Designation Title</label>
-                    <input type="text" id="newDesignationTitle" wire:model="newDesignationTitle" placeholder="New Designation Title" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm">
+                    <input type="text" id="newDesignationTitle" wire:model="newDesignationTitle" placeholder="New Designation Title" class="block w-full rounded-full border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm px-4">
                 </div>
-                <button type="submit" class="inline-flex justify-center rounded-md border border-transparent bg-navy py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-navy-dark focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 disabled:opacity-50" wire:loading.attr="disabled" wire:target="addDesignation">
+                <button type="submit" class="inline-flex justify-center rounded-full border border-transparent bg-navy py-2 px-5 text-sm font-medium text-white shadow-sm hover:bg-navy-dark focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 disabled:opacity-50 transition-colors" wire:loading.attr="disabled" wire:target="addDesignation">
                     Add Designation
                 </button>
             </form>
@@ -51,7 +51,7 @@
                                 <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-6">
                                     @if($editingId === $designation->id)
                                         <div class="flex items-center gap-2">
-                                            <input type="text" wire:model="editingTitle" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm">
+                                            <input type="text" wire:model="editingTitle" class="block w-full rounded-full border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm px-3">
                                         </div>
                                         @error('editingTitle') <span class="block text-xs text-red-600 mt-1">{{ $message }}</span> @enderror
                                     @else

@@ -33,12 +33,16 @@
             <span x-show="daysCount > 0">Requesting <strong class="text-portal" x-text="daysCount"></strong> day(s)</span>
         </div>
 
-        <div>
+        <div x-data="{ chars: 0 }">
             <label for="reason" class="block text-sm font-medium leading-6 text-gray-900">Reason</label>
             <div class="mt-1">
-                <textarea id="reason" wire:model="reason" rows="3" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-portal sm:text-sm sm:leading-6"></textarea>
+                <textarea id="reason" wire:model="reason" x-on:input="chars = $event.target.value.length" rows="3" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-portal sm:text-sm sm:leading-6"></textarea>
             </div>
-            @error('reason') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+            <div class="mt-1.5 flex justify-between items-center text-xs">
+                <span class="text-gray-500">Maximum 300 characters.</span>
+                <span :class="chars > 300 ? 'text-red-500 font-bold' : 'text-gray-400'" x-text="chars + ' / 300'"></span>
+            </div>
+            @error('reason') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
         </div>
 
         <div class="pt-2 flex justify-end">

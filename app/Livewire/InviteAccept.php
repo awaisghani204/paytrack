@@ -61,6 +61,9 @@ class InviteAccept extends Component
     public function render()
     {
         return view('livewire.invite-accept')
-            ->layout('layouts.guest', ['title' => 'Set Your Password — PayTrack']);
+            ->layout('layouts.guest', [
+                'title' => 'Set Your Password — PayTrack',
+                'isEmployee' => true
+            ]);
     }
 }

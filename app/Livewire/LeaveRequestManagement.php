@@ -13,6 +13,8 @@ class LeaveRequestManagement extends Component
     use WithPagination;
 
     public string $statusFilter = 'pending';
+    public $rejectingId = null;
+    public $rejectNote = '';
 
     public function approve($id)
     {
@@ -50,15 +52,33 @@ class LeaveRequestManagement extends Component
         session()->flash('success', 'Leave request approved.');
     }
 
-    public function reject($id, $note = null)
+    public function openRejectModal($id)
     {
-        $leaveRequest = LeaveRequest::findOrFail($id);
+        $this->rejectingId = $id;
+        $this->rejectNote = '';
+    }
+
+    public function closeRejectModal()
+    {
+        $this->rejectingId = null;
+        $this->rejectNote = '';
+    }
+
+    public function confirmReject()
+    {
+        if (!$this->rejectingId) return;
+
+        $this->validate([
+            'rejectNote' => 'nullable|string|max:300',
+        ]);
+
+        $leaveRequest = LeaveRequest::findOrFail($this->rejectingId);
         
         $leaveRequest->update([
             'status' => 'rejected', 
             'reviewed_by' => auth()->id(), 
             'reviewed_at' => now(), 
-            'review_note' => $note,
+            'review_note' => $this->rejectNote,
         ]);
         
         if ($leaveRequest->employee->user) {
@@ -66,11 +86,12 @@ class LeaveRequestManagement extends Component
                 $leaveRequest->employee->user,
                 'leave_request_rejected',
                 'Leave Request Rejected',
-                "Your leave request for {$leaveRequest->start_date->format('M j')} - {$leaveRequest->end_date->format('M j')} was rejected." . ($note ? " Reason: {$note}" : ''),
+                "Your leave request for {$leaveRequest->start_date->format('M j')} - {$leaveRequest->end_date->format('M j')} was rejected." . ($this->rejectNote ? " Reason: {$this->rejectNote}" : ''),
                 route('employee.leave-requests')
             );
         }
         
+        $this->closeRejectModal();
         session()->flash('success', 'Leave request rejected.');
     }
 

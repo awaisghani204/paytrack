@@ -71,13 +71,13 @@
                 </div>
                 <input type="text" wire:model.live.debounce.300ms="search"
                        placeholder="Search employee..."
-                       class="pl-10 block w-full rounded-md border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm h-[38px]">
+                       class="pl-10 block w-full rounded-full border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm h-[38px] transition-colors">
             </div>
 
             {{-- Department Filter --}}
-            <div x-data="{ open: false }" class="relative">
-                <button @click="open = !open" @click.away="open = false" type="button"
-                        class="inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 h-[38px]">
+            <div x-data="{ open: false }" @click.outside="open = false" class="relative">
+                <button @click="open = !open" type="button"
+                        class="inline-flex items-center justify-center rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 h-[38px] transition-colors">
                     <svg class="w-4 h-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                     </svg>
@@ -85,7 +85,8 @@
                 </button>
 
                 <div x-show="open" style="display: none;"
-                     class="absolute left-0 z-30 mt-2 w-56 origin-top-left rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none p-3">
+                     x-transition
+                     class="absolute left-0 z-50 mt-2 w-56 origin-top-left rounded-xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none p-3">
                     <label class="block text-xs font-medium text-gray-700 mb-1">Department</label>
                     <select wire:model.live="departmentFilter"
                             class="mt-1 block w-full rounded-md border-gray-300 text-sm focus:border-navy focus:ring-navy">
@@ -98,7 +99,7 @@
             </div>
 
             {{-- Month Selector (inline) --}}
-            <div class="relative inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 py-2 shadow-sm h-[38px]">
+            <div class="relative inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-4 py-2 shadow-sm h-[38px]">
                 <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
                 </svg>
@@ -114,7 +115,7 @@
         {{-- Export Button --}}
         <x-ui.button variant="secondary" wire:click="exportSummary"
                      wire:loading.attr="disabled" wire:target="exportSummary"
-                     class="!rounded-md !w-auto">
+                     class="!rounded-full !w-auto transition-colors px-5">
             <svg wire:loading.remove wire:target="exportSummary" class="w-4 h-4 -ml-1" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
             </svg>
@@ -250,23 +251,25 @@
                 $maxPresent = collect($weeklyTrend)->max('present') ?: 1;
             @endphp
 
-            <div class="flex items-end justify-between gap-3 h-40" aria-hidden="true">
-                @foreach($weeklyTrend as $day)
-                    <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-                        @if($day['hasData'] && ($day['present'] > 0 || $day['absent'] > 0))
-                            {{-- Present bar --}}
-                            <div class="w-full max-w-[40px] bg-navy rounded-t transition-all duration-300"
-                                 style="height: {{ max(4, ($day['present'] / $maxPresent) * 100) }}%"
-                                 title="{{ $day['day'] }}: {{ $day['present'] }} present"></div>
-                        @else
-                            {{-- No data / weekend placeholder --}}
-                            <div class="w-full max-w-[40px] bg-gray-100 rounded-t"
-                                 style="height: 4%"
-                                 title="{{ $day['day'] }}: No data"></div>
-                        @endif
-                        <span class="text-xs text-gray-500">{{ $day['day'] }}</span>
-                    </div>
-                @endforeach
+            <div class="w-full overflow-x-auto custom-scrollbar">
+                <div class="flex items-end justify-between gap-3 h-40 min-w-[500px] pb-2" aria-hidden="true">
+                    @foreach($weeklyTrend as $day)
+                        <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end min-w-[40px]">
+                            @if($day['hasData'] && ($day['present'] > 0 || $day['absent'] > 0))
+                                {{-- Present bar --}}
+                                <div class="w-full max-w-[40px] bg-navy rounded-t transition-all duration-300"
+                                     style="height: {{ max(4, ($day['present'] / $maxPresent) * 100) }}%"
+                                     title="{{ $day['day'] }}: {{ $day['present'] }} present"></div>
+                            @else
+                                {{-- No data / weekend placeholder --}}
+                                <div class="w-full max-w-[40px] bg-gray-100 rounded-t"
+                                     style="height: 4%"
+                                     title="{{ $day['day'] }}: No data"></div>
+                            @endif
+                            <span class="text-xs text-gray-500 whitespace-nowrap">{{ $day['day'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
             </div>
 
             {{-- Accessible text summary (visually hidden) --}}
@@ -293,7 +296,7 @@
                  The "Setup Integration" button links to a stub route for now. --}}
             <div class="mt-6">
                 <button type="button"
-                        class="inline-flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white rounded-md px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600">
+                        class="inline-flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white rounded-full px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600">
                     Setup Integration
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
