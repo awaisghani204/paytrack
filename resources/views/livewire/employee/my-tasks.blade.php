@@ -63,14 +63,16 @@
                 </a>
             @empty
                 <div class="md:col-span-2 xl:col-span-3">
-                    <x-portal.card class="flex flex-col items-center justify-center p-12 text-center border-dashed border-2 border-gray-200">
-                        <div class="w-16 h-16 bg-portal-tint rounded-full flex items-center justify-center mb-4">
-                            <svg class="w-8 h-8 text-portal" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                            </svg>
+                    <x-portal.card>
+                        <div class="flex flex-col items-center justify-center py-12 text-center">
+                            <div class="w-16 h-16 bg-portal-tint rounded-full flex items-center justify-center mb-4">
+                                <svg class="w-8 h-8 text-portal" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                                </svg>
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-900 mb-1">No tasks assigned yet</h3>
+                            <p class="text-gray-500 max-w-sm">When HR assigns you a new task or project, it will appear here.</p>
                         </div>
-                        <h3 class="text-lg font-bold text-gray-900 mb-1">No tasks assigned yet</h3>
-                        <p class="text-gray-500 max-w-sm">When HR assigns you a new task or project, it will appear here.</p>
                     </x-portal.card>
                 </div>
             @endforelse

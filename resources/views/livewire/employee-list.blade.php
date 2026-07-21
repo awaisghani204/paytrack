@@ -297,7 +297,7 @@
                                 </div>
                                 <div>
                                     <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-employee-code">Employee ID</label>
-                                    <x-ui.input id="edit-employee-code" wire:model.blur="employeeCode" name="employeeCode" />
+                                    <x-ui.input id="edit-employee-code" wire:model.blur="employeeCode" name="employeeCode" readonly class="bg-gray-100 text-gray-500 cursor-not-allowed opacity-80" />
                                     @error('employeeCode') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                                 </div>
                                 <div>

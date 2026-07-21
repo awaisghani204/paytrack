@@ -74,13 +74,13 @@ class EmployeeList extends Component
 
         $this->validate([
             'fullName' => ['required', 'string', 'min:2'],
-            'employeeCode' => ['required', 'string', Rule::unique('employees', 'employee_code')->ignore($this->selectedEmployeeId)],
+            'employeeCode' => ['required', 'string', Rule::unique('employees', 'employee_code')->where('company_id', auth()->user()->company_id)->ignore($this->selectedEmployeeId)],
             'departmentId' => ['required', 'exists:departments,id'],
             'designationTitle' => ['nullable', 'string', 'max:255'],
             'joinDate' => ['required', 'date'],
             'monthlySalary' => ['required', 'numeric', 'min:1'],
             'phoneNumber' => ['required', 'string', 'max:25'],
-            'cnicNumber' => ['required', 'string', Rule::unique('employees', 'cnic_number')->ignore($this->selectedEmployeeId)],
+            'cnicNumber' => ['required', 'string', Rule::unique('employees', 'cnic_number')->where('company_id', auth()->user()->company_id)->ignore($this->selectedEmployeeId)],
         ]);
 
         $designationId = null;

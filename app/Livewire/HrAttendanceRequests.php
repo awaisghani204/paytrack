@@ -91,6 +91,6 @@ class HrAttendanceRequests extends Component
 
         return view('livewire.hr-attendance-requests', [
             'requests' => $requests,
-        ])->layout('layouts.app');
+        ])->layout('layouts.app', ['title' => 'Attendance Requests']);
     }
 }

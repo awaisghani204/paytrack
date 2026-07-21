@@ -31,12 +31,8 @@
                         <div class="flex items-center gap-2">
                             <input type="hidden" id="employeeProfilePhotoCropped" wire:model="profilePhotoCropped" />
                             <input type="file" id="employeeProfilePhotoFile" accept="image/*" class="hidden" onchange="window.employeePhotoCropper && window.employeePhotoCropper.openFile(this.files[0]); this.value='';" />
-                            <input type="file" id="employeeProfilePhotoCamera" accept="image/*" capture="environment" class="hidden" onchange="window.employeePhotoCropper && window.employeePhotoCropper.openFile(this.files[0]); this.value='';" />
                             <button type="button" onclick="document.getElementById('employeeProfilePhotoFile').click();" class="inline-flex items-center justify-center rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-navy hover:text-navy">
                                 Upload
-                            </button>
-                            <button type="button" onclick="document.getElementById('employeeProfilePhotoCamera').click();" class="inline-flex items-center justify-center rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-navy hover:text-navy">
-                                Camera
                             </button>
                         </div>
                     </div>
@@ -66,10 +62,23 @@
                         @enderror
                     </div>
 
-                    <!-- ROW 2 -->
-                    <div>
-                        <label for="employeeId" class="mb-1.5 block text-sm font-medium text-gray-700">Employee ID</label>
-                        <x-ui.input wire:model.blur="employeeId" id="employeeId" name="employeeId" aria-describedby="{{ $errors->has('employeeId') ? 'employeeId-error' : '' }}" />
+                    <div x-data="{ editEmployeeId: false }">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="employeeId" class="block text-sm font-medium text-gray-700">Employee ID</label>
+                            <button type="button" @click="editEmployeeId = !editEmployeeId" class="text-xs font-medium text-navy hover:underline focus:outline-none">
+                                <span x-show="!editEmployeeId">Edit</span>
+                                <span x-show="editEmployeeId" class="text-gray-500 hover:text-gray-700">Lock</span>
+                            </button>
+                        </div>
+                        <x-ui.input 
+                            wire:model.blur="employeeId" 
+                            id="employeeId" 
+                            name="employeeId" 
+                            x-bind:readonly="!editEmployeeId" 
+                            x-bind:class="!editEmployeeId ? 'bg-gray-50 text-gray-500 cursor-not-allowed opacity-80' : ''" 
+                            aria-describedby="{{ $errors->has('employeeId') ? 'employeeId-error' : '' }}" 
+                        />
+                        <p x-show="!editEmployeeId" class="mt-1 text-[11px] text-gray-400">Auto-generated. Click 'Edit' to customize.</p>
                         @error('employeeId')
                             <p id="employeeId-error" class="mt-1 text-xs text-red-600">{{ $message }}</p>
                         @enderror

@@ -89,20 +89,12 @@
                      class="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-gray-200 bg-white p-2 shadow-lg"
                      style="display: none;">
                     <input type="file" id="profile-photo-local" accept="image/*" class="hidden" onchange="window.adminPhotoCropper && window.adminPhotoCropper.openFile(this.files[0]); this.value='';">
-                    <input type="file" id="profile-photo-camera" accept="image/*" capture="environment" class="hidden" onchange="window.adminPhotoCropper && window.adminPhotoCropper.openFile(this.files[0]); this.value='';">
 
                     <button type="button" onclick="document.getElementById('profile-photo-local').click();" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100">
                         <svg class="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5V8.25A2.25 2.25 0 015.25 6h13.5A2.25 2.25 0 0121 8.25v8.25M3 16.5A2.25 2.25 0 005.25 18.75h13.5A2.25 2.25 0 0021 16.5M3 16.5l4.5-4.5 3 3L15 10.5l6 6" />
                         </svg>
                         Upload From Device
-                    </button>
-                    <button type="button" onclick="document.getElementById('profile-photo-camera').click();" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100">
-                        <svg class="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5h2.1a1.5 1.5 0 001.2-.6l.9-1.2a1.5 1.5 0 011.2-.6h2.7a1.5 1.5 0 011.2.6l.9 1.2a1.5 1.5 0 001.2.6h2.1A2.25 2.25 0 0121.75 9.75v7.5A2.25 2.25 0 0119.5 19.5h-15A2.25 2.25 0 012.25 17.25v-7.5A2.25 2.25 0 014.5 7.5h2.25z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 13.5a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
-                        </svg>
-                        Use Camera
                     </button>
                     <a href="{{ route('profile.edit') }}" class="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100">
                         <svg class="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
