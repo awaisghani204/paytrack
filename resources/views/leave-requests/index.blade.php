@@ -42,8 +42,13 @@
                     @forelse($leaveRequests as $request)
                         <tr>
                             <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm">
-                                <div class="font-medium text-gray-900">{{ $request->employee->full_name }}</div>
-                                <div class="text-gray-500">{{ $request->employee->employee_code }}</div>
+                                <div class="flex items-center gap-3">
+                                    <x-ui.avatar :name="$request->employee->full_name" :src="$request->employee?->profile_photo_url" class="shrink-0" />
+                                    <div>
+                                        <div class="font-medium text-gray-900">{{ $request->employee->full_name }}</div>
+                                        <div class="text-xs text-gray-500">{{ $request->employee->employee_code }}</div>
+                                    </div>
+                                </div>
                             </td>
                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                 {{ $request->start_date->format('M j, Y') }} - {{ $request->end_date->format('M j, Y') }}

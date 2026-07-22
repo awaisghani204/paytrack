@@ -14,7 +14,7 @@
     <div class="flex items-center justify-between mb-6">
         {{-- Left: avatar + name + meta --}}
         <div class="flex items-center gap-4">
-            <x-ui.avatar :name="$employee->full_name" size="lg" />
+            <x-ui.avatar :name="$employee->full_name" :src="$employee->profile_photo_url" size="lg" />
             <div>
                 <h2 class="text-xl font-bold text-navy">{{ $employee->full_name }}</h2>
                 <p class="text-sm text-gray-500 mt-0.5">

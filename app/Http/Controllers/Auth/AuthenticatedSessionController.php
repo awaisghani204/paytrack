@@ -64,7 +64,8 @@ class AuthenticatedSessionController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
-        $isEmployee = $request->user()?->hasRole('employee') ?? false;
+        $user = $request->user();
+        $isEmployee = $user && ($user->hasRole('employee') || $user->employee !== null);
 
         Auth::guard('web')->logout();
 

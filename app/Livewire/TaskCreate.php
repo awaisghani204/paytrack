@@ -19,6 +19,7 @@ class TaskCreate extends Component
     public string $title = '';
     public string $description = '';
     public string $dueDate = '';
+    public string $difficulty = 'medium';
     public array $selectedEmployeeIds = [];
     public $files = [];
 
@@ -28,6 +29,7 @@ class TaskCreate extends Component
             'title' => 'required|string|min:3|max:150',
             'description' => 'nullable|string|max:2000',
             'dueDate' => 'nullable|date|after_or_equal:today',
+            'difficulty' => 'required|in:easy,medium,hard',
             'selectedEmployeeIds' => 'required|array|min:1',
             'selectedEmployeeIds.*' => 'exists:employees,id',
         ], TaskFileRules::rules());
@@ -46,6 +48,7 @@ class TaskCreate extends Component
                 'title' => $this->title,
                 'description' => $this->description,
                 'due_date' => $this->dueDate ?: null,
+                'difficulty' => $this->difficulty,
             ]);
 
             foreach ($this->files as $file) {
@@ -91,6 +94,14 @@ class TaskCreate extends Component
 
         session()->flash('success', 'Task assigned successfully.');
         return redirect()->route('tasks.index');
+    }
+
+    public function removeFile($index)
+    {
+        if (isset($this->files[$index])) {
+            unset($this->files[$index]);
+            $this->files = array_values($this->files);
+        }
     }
 
     public function render()

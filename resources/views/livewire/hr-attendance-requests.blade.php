@@ -47,12 +47,10 @@
                                 <tr class="hover:bg-gray-50/30 transition-colors">
                                     <td class="px-6 py-4">
                                         <div class="flex items-center gap-3">
-                                            <div class="w-8 h-8 rounded-full bg-portal-tint text-portal flex items-center justify-center font-bold text-xs">
-                                                {{ substr($request->employee->user->name, 0, 1) }}
-                                            </div>
+                                            <x-ui.avatar :name="$request->employee->full_name ?? $request->employee->user?->name ?? 'Employee'" :src="$request->employee?->profile_photo_url" class="shrink-0" />
                                             <div>
-                                                <div class="font-medium text-gray-900">{{ $request->employee->user->name }}</div>
-                                                <div class="text-xs text-gray-500">{{ $request->employee->employee_id }}</div>
+                                                <div class="font-medium text-gray-900">{{ $request->employee->full_name ?? $request->employee->user?->name ?? 'Employee' }}</div>
+                                                <div class="text-xs text-gray-500">{{ $request->employee->employee_code ?? $request->employee->employee_id }}</div>
                                             </div>
                                         </div>
                                     </td>

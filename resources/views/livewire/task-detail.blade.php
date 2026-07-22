@@ -2,12 +2,18 @@
     <div class="mb-6 flex items-center justify-between">
         <div>
             <h1 class="text-2xl font-bold text-navy">Task Details</h1>
-            <p class="text-sm text-gray-500 mt-1">Review task information and assignee submissions.</p>
+            <p class="text-sm text-gray-500 mt-1">Review task information, employee status, and deliverables.</p>
         </div>
         <a href="{{ route('tasks.index') }}" class="text-sm font-medium text-gray-500 hover:text-navy transition-colors">
             ← Back to Tasks
         </a>
     </div>
+
+    @if (session()->has('success'))
+        <div class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-2xl text-sm font-medium shadow-sm flex items-center justify-between">
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
 
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <!-- Left: Task Info & Brief -->
@@ -15,19 +21,53 @@
             <x-ui.card>
                 <div class="mb-4">
                     <h2 class="text-lg font-bold text-navy">{{ $task->title }}</h2>
-                    <div class="mt-2 flex items-center gap-2 text-xs text-gray-500">
-                        <span class="font-medium bg-gray-100 px-2 py-1 rounded-md">Created {{ $task->created_at->format('M j, Y') }}</span>
+                    <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                        <span class="font-medium bg-gray-100 px-2.5 py-1 rounded-md">Created {{ $task->created_at->format('M j, Y') }}</span>
                         @if($task->due_date)
-                            <span class="font-medium {{ $task->due_date->isPast() ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700' }} px-2 py-1 rounded-md">
+                            <span class="font-medium {{ $task->due_date->isPast() ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700' }} px-2.5 py-1 rounded-md">
                                 Due {{ $task->due_date->format('M j, Y') }}
                             </span>
                         @endif
+
+                        <div class="inline-flex items-center gap-1.5">
+                            <span class="font-semibold text-gray-500">Difficulty:</span>
+                            <div class="relative inline-flex items-center">
+                                <select wire:change="updateDifficulty($event.target.value)"
+                                        class="text-xs font-bold px-2.5 py-1 rounded-md border appearance-none bg-none [background-image:none] pr-6 cursor-pointer transition-colors focus:ring-1 focus:ring-navy focus:outline-none {{ $task->difficultyBadgeClasses() }}"
+                                        title="Click to change difficulty level on the spot">
+                                    <option value="easy" @selected(($task->difficulty ?? 'medium') === 'easy') class="bg-white text-gray-900">Easy</option>
+                                    <option value="medium" @selected(($task->difficulty ?? 'medium') === 'medium') class="bg-white text-gray-900">Medium</option>
+                                    <option value="hard" @selected(($task->difficulty ?? 'medium') === 'hard') class="bg-white text-gray-900">Hard</option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-1.5 text-current opacity-60">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 @if($task->description)
-                    <div class="prose prose-sm prose-navy max-w-none text-gray-700 bg-gray-50 p-4 rounded-xl border border-gray-100">
-                        {!! nl2br(e($task->description)) !!}
+                    <div class="mt-4 pt-4 border-t border-gray-100">
+                        <h3 class="text-sm font-bold text-navy mb-2 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" /></svg>
+                            Description
+                        </h3>
+
+                        <div x-data="{ expanded: false }" class="relative">
+                            <div :class="expanded ? 'max-h-none' : 'max-h-48 overflow-y-auto custom-scrollbar'" 
+                                 class="prose prose-sm prose-navy max-w-none text-gray-700 bg-gray-50/80 p-4 rounded-xl border border-gray-100 break-words leading-relaxed">
+                                {!! nl2br(e($task->description)) !!}
+                            </div>
+
+                            @if(strlen($task->description) > 250)
+                                <button type="button" 
+                                        @click="expanded = !expanded" 
+                                        class="mt-2 text-xs font-semibold text-navy hover:text-navy/80 inline-flex items-center gap-1 focus:outline-none transition-colors">
+                                    <span x-text="expanded ? 'Show Less ↑' : 'Read Full Description ↓'"></span>
+                                </button>
+                            @endif
+                        </div>
                     </div>
                 @endif
 
@@ -65,44 +105,72 @@
         <div class="xl:col-span-2 space-y-6">
             <x-ui.card>
                 <div class="mb-5 flex items-center justify-between">
-                    <h2 class="text-lg font-bold text-navy">Assignees & Submissions</h2>
-                    <span class="bg-gray-100 text-gray-600 py-1 px-3 rounded-full text-xs font-medium">
-                        {{ $task->assignments->where('status', 'submitted')->count() }} / {{ $task->assignments->count() }} Submitted
-                    </span>
+                    <h2 class="text-lg font-bold text-navy">Assignees & Status</h2>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 py-1 px-3 rounded-full text-xs font-semibold">
+                            {{ $task->assignments->where('status', 'completed')->count() }} / {{ $task->assignments->count() }} Completed
+                        </span>
+                    </div>
                 </div>
-
-                <!-- TODO: Approve/Request Revision actions for submitted work are a natural next enhancement, not built in this task — currently HR can only VIEW submissions, not action them beyond that. -->
 
                 <div class="space-y-4">
                     @foreach($task->assignments as $assignment)
-                        <div class="border border-gray-100 rounded-2xl p-5 {{ $assignment->isLocked() ? 'bg-green-50/10 border-green-100/50' : 'bg-white' }}">
+                        <div class="border rounded-2xl p-5 {{ $assignment->isCompleted() ? 'bg-emerald-50/20 border-emerald-200' : ($assignment->isInReview() ? 'bg-amber-50/20 border-amber-200' : 'bg-white border-gray-100') }}">
                             <div class="flex items-start justify-between sm:items-center flex-col sm:flex-row gap-4 mb-4">
                                 <div class="flex items-center gap-4">
-                                    <x-ui.avatar :name="$assignment->employee->full_name ?? 'Unknown'" :url="$assignment->employee->profile_photo_url ?? null" size="md" />
+                                    <x-ui.avatar :name="$assignment->employee->full_name ?? 'Unknown'" :src="$assignment->employee->profile_photo_url ?? null" size="md" />
                                     <div>
                                         <p class="text-sm font-bold text-gray-900">{{ $assignment->employee->full_name ?? 'Unknown Employee' }}</p>
                                         <p class="text-xs text-gray-500">{{ $assignment->employee->department->name ?? 'No Department' }}</p>
                                     </div>
                                 </div>
-                                <div class="flex flex-col items-end gap-1">
-                                    @if($assignment->isLocked())
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                            Submitted
-                                        </span>
-                                        <span class="text-[10px] text-gray-500">{{ $assignment->submitted_at->format('M j, g:i A') }}</span>
-                                    @else
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                            Pending
-                                        </span>
-                                    @endif
+                                <div class="flex flex-col items-end gap-1.5">
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border {{ $assignment->statusBadgeClasses() }}">
+                                        {{ $assignment->statusLabel() }}
+                                    </span>
+                                    
+                                    <div class="text-[11px] text-gray-500 text-right space-y-0.5">
+                                        @if($assignment->started_at)
+                                            <div><span class="text-gray-400">Started:</span> {{ $assignment->started_at->format('M j, g:i A') }}</div>
+                                        @endif
+                                        @if($assignment->submitted_at)
+                                            <div><span class="text-gray-400">Submitted:</span> {{ $assignment->submitted_at->format('M j, g:i A') }}</div>
+                                        @endif
+                                        @if($assignment->completed_at)
+                                            <div class="text-emerald-700 font-medium"><span class="text-emerald-600">Completed:</span> {{ $assignment->completed_at->format('M j, g:i A') }}</div>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
 
-                            @if($assignment->isLocked())
-                                <div class="bg-gray-50 rounded-xl p-4 border border-gray-100 mt-2">
+                            {{-- Actions for HR on Submitted/In Review deliverables --}}
+                            @if($assignment->isInReview())
+                                <div class="mt-4 pt-4 border-t border-amber-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <span class="text-xs text-amber-800 font-medium flex items-center gap-1.5">
+                                        <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                        Deliverables submitted for review
+                                    </span>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" wire:click="requestRevision({{ $assignment->id }})" wire:loading.attr="disabled" class="text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-lg transition-colors">
+                                            ↺ Request Revision
+                                        </button>
+                                        <button type="button" wire:click="markCompleted({{ $assignment->id }})" wire:loading.attr="disabled" class="text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 rounded-lg transition-colors shadow-sm">
+                                            ✓ Mark Completed
+                                        </button>
+                                    </div>
+                                </div>
+                            @elseif($assignment->isCompleted())
+                                <div class="mt-3 text-xs text-emerald-700 font-medium flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                                    Task completed & verified by HR
+                                </div>
+                            @endif
+
+                            @if($assignment->employee_note || $assignment->submissionFiles->count() > 0)
+                                <div class="bg-gray-50 rounded-xl p-4 border border-gray-100 mt-3">
                                     @if($assignment->employee_note)
-                                        <div class="mb-4">
-                                            <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Employee Note</h4>
+                                        <div class="mb-3">
+                                            <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Employee Note</h4>
                                             <p class="text-sm text-gray-700 italic bg-white p-3 rounded-lg border border-gray-100">"{{ $assignment->employee_note }}"</p>
                                         </div>
                                     @endif
@@ -128,8 +196,6 @@
                                                 @endforeach
                                             </div>
                                         </div>
-                                    @else
-                                        <p class="text-xs text-gray-500 italic">No files attached to this submission.</p>
                                     @endif
                                 </div>
                             @endif

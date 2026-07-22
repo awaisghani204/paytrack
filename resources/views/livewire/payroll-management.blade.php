@@ -132,7 +132,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="flex items-center">
                                             <div class="flex-shrink-0 h-10 w-10">
-                                                <x-ui.avatar :name="$payslip->employee->full_name" class="h-10 w-10" />
+                                                <x-ui.avatar :name="$payslip->employee->full_name" :src="$payslip->employee?->profile_photo_url" class="h-10 w-10" />
                                             </div>
                                             <div class="ml-4">
                                                 <div class="text-sm font-semibold text-gray-900">{{ $payslip->employee->full_name }}</div>

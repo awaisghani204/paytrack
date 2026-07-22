@@ -34,10 +34,34 @@ class TaskShow extends Component
         ], TaskFileRules::rules());
     }
 
+    public function startTask()
+    {
+        if (!$this->assignment->isNotStarted()) {
+            return;
+        }
+
+        $this->assignment->update([
+            'status' => 'in_progress',
+            'started_at' => now(),
+        ]);
+
+        $employee = auth()->user()->employee;
+        NotificationService::notifyAllAdminsAndHR(
+            $employee->company_id,
+            'task_started',
+            'Task Started',
+            "{$employee->full_name} started working on \"{$this->assignment->task->title}\".",
+            route('tasks.detail', $this->assignment->task_id)
+        );
+
+        $this->assignment->refresh();
+        session()->flash('success', 'You have started working on this task.');
+    }
+
     public function submitWork()
     {
         if ($this->assignment->isLocked()) {
-            session()->flash('error', 'This task has already been submitted.');
+            session()->flash('error', 'This task has already been submitted for review.');
             return;
         }
         
@@ -68,7 +92,7 @@ class TaskShow extends Component
             }
             
             $this->assignment->update([
-                'status' => 'submitted',
+                'status' => 'in_review',
                 'employee_note' => $this->employeeNote,
                 'submitted_at' => now(),
             ]);
@@ -79,14 +103,22 @@ class TaskShow extends Component
         NotificationService::notifyAllAdminsAndHR(
             $employee->company_id,
             'task_submitted',
-            'Task Submitted',
+            'Task Submitted for Review',
             "{$employee->full_name} submitted work for \"{$this->assignment->task->title}\".",
             route('tasks.detail', $this->assignment->task_id)
         );
         
         $this->reset(['files', 'employeeNote']);
         $this->assignment->refresh(); // Refresh relationship to show submitted files
-        session()->flash('success', 'Your work has been submitted.');
+        session()->flash('success', 'Your work has been submitted for HR review.');
+    }
+
+    public function removeFile($index)
+    {
+        if (isset($this->files[$index])) {
+            unset($this->files[$index]);
+            $this->files = array_values($this->files);
+        }
     }
 
     public function render()

@@ -33,10 +33,22 @@
                             @error('description') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                         </div>
 
-                        <div>
-                            <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="dueDate">Due Date (Optional)</label>
-                            <x-ui.input type="date" id="dueDate" wire:model="dueDate" name="dueDate" />
-                            @error('dueDate') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="dueDate">Due Date (Optional)</label>
+                                <x-ui.input type="date" id="dueDate" wire:model="dueDate" name="dueDate" />
+                                @error('dueDate') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                            </div>
+
+                            <div>
+                                <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="difficulty">Difficulty Level</label>
+                                <select id="difficulty" wire:model="difficulty" class="block w-full rounded-xl border-gray-300 shadow-sm focus:border-navy focus:ring-navy sm:text-sm transition-colors">
+                                    <option value="easy">Easy</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="hard">Hard</option>
+                                </select>
+                                @error('difficulty') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                            </div>
                         </div>
                     </div>
                 </x-ui.card>
@@ -92,7 +104,7 @@
                                             <p class="text-xs text-gray-500">{{ round($file->getSize() / 1024, 1) }} KB</p>
                                         </div>
                                     </div>
-                                    <button type="button" wire:click="$apply('unset($files[{{ $index }}])')" class="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0">
+                                    <button type="button" wire:click="removeFile({{ $index }})" class="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0">
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                                     </button>
                                 </div>
@@ -128,7 +140,7 @@
                                             <input type="checkbox" wire:model.live="selectedEmployeeIds" value="{{ $employee->id }}" class="h-4 w-4 rounded border-gray-300 text-navy focus:ring-navy">
                                         </div>
                                         <div class="shrink-0">
-                                            <x-ui.avatar :name="$employee->full_name" :url="$employee->profile_photo_url" size="sm" />
+                                            <x-ui.avatar :name="$employee->full_name" :src="$employee->profile_photo_url" size="sm" />
                                         </div>
                                         <div class="min-w-0 flex-1">
                                             <p class="text-sm font-medium text-gray-900 truncate">{{ $employee->full_name }}</p>

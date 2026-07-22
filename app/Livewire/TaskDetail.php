@@ -3,6 +3,8 @@
 namespace App\Livewire;
 
 use App\Models\Task;
+use App\Models\TaskAssignment;
+use App\Support\NotificationService;
 use Livewire\Component;
 
 class TaskDetail extends Component
@@ -11,12 +13,72 @@ class TaskDetail extends Component
 
     public function mount(Task $task)
     {
-        // $task is route-model-bound. Company isolation is handled by BelongsToCompany global scope on Task.
-        $this->task = $task->load(['briefFiles', 'assignments.employee', 'assignments.submissionFiles']);
+        $this->loadTaskData($task);
+    }
+
+    protected function loadTaskData(Task $task)
+    {
+        $this->task = $task->load(['briefFiles', 'assignments.employee.user', 'assignments.submissionFiles']);
+    }
+
+    public function markCompleted(int $assignmentId)
+    {
+        $assignment = TaskAssignment::where('task_id', $this->task->id)->findOrFail($assignmentId);
+
+        $assignment->update([
+            'status' => 'completed',
+            'completed_at' => now(),
+        ]);
+
+        if ($assignment->employee && $assignment->employee->user) {
+            NotificationService::notify(
+                $assignment->employee->user,
+                'task_completed',
+                'Task Approved & Completed',
+                "Your submission for \"{$this->task->title}\" was reviewed, approved, and marked completed.",
+                route('employee.tasks.show', $assignment->id)
+            );
+        }
+
+        $this->loadTaskData($this->task);
+        session()->flash('success', "Marked submission for {$assignment->employee->full_name} as Completed.");
+    }
+
+    public function requestRevision(int $assignmentId)
+    {
+        $assignment = TaskAssignment::where('task_id', $this->task->id)->findOrFail($assignmentId);
+
+        $assignment->update([
+            'status' => 'in_progress',
+        ]);
+
+        if ($assignment->employee && $assignment->employee->user) {
+            NotificationService::notify(
+                $assignment->employee->user,
+                'task_revision_requested',
+                'Revision Requested',
+                "HR requested changes on \"{$this->task->title}\". Please review and resubmit.",
+                route('employee.tasks.show', $assignment->id)
+            );
+        }
+
+        $this->loadTaskData($this->task);
+        session()->flash('success', "Requested revision for {$assignment->employee->full_name}. Task set back to In Progress.");
+    }
+
+    public function updateDifficulty(string $difficulty)
+    {
+        if (!in_array($difficulty, ['easy', 'medium', 'hard'])) {
+            return;
+        }
+
+        $this->task->update(['difficulty' => $difficulty]);
+        $this->loadTaskData($this->task);
+        session()->flash('success', 'Task difficulty updated to ' . ucfirst($difficulty) . '.');
     }
 
     public function render()
     {
-        return view('livewire.task-detail')->layout('layouts.app'); // ensure it uses standard HR layout
+        return view('livewire.task-detail')->layout('layouts.app', ['title' => 'Task Details']);
     }
 }

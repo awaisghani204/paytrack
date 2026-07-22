@@ -181,9 +181,6 @@
             });
         };
 
-        const modal = document.getElementById('adminPhotoCropModal');
-        const imageEl = document.getElementById('adminCropImage');
-        const zoomRange = document.getElementById('adminZoomRange');
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
         let cropper = null;
@@ -197,6 +194,12 @@
                         URL.revokeObjectURL(objectUrl);
                     }
                     objectUrl = URL.createObjectURL(file);
+                    const imageEl = document.getElementById('adminCropImage');
+                    const modal = document.getElementById('adminPhotoCropModal');
+                    const zoomRange = document.getElementById('adminZoomRange');
+                    
+                    if (!imageEl || !modal) return;
+                    
                     imageEl.src = objectUrl;
                     modal.classList.remove('hidden');
                     modal.classList.add('flex');
@@ -213,7 +216,7 @@
                             responsive: true,
                             background: false,
                         });
-                        zoomRange.value = 100;
+                        if (zoomRange) zoomRange.value = 100;
                     }, 30);
                 });
             },
@@ -222,8 +225,11 @@
                 cropper.zoom(delta);
             },
             close() {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
+                const modal = document.getElementById('adminPhotoCropModal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
                 if (cropper) {
                     cropper.destroy();
                     cropper = null;
@@ -264,10 +270,13 @@
             }
         };
 
-        zoomRange.addEventListener('input', () => {
-            if (!cropper) return;
-            const ratio = parseInt(zoomRange.value, 10) / 100;
-            cropper.zoomTo(ratio);
+        // Attach event listener dynamically since the element might be replaced
+        document.addEventListener('input', (e) => {
+            if (e.target && e.target.id === 'adminZoomRange') {
+                if (!cropper) return;
+                const ratio = parseInt(e.target.value, 10) / 100;
+                cropper.zoomTo(ratio);
+            }
         });
     })();
 </script>

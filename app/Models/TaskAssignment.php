@@ -7,13 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 class TaskAssignment extends Model
 {
     protected $fillable = [
-        'company_id', 'task_id', 'employee_id', 'status', 'employee_note', 'submitted_at'
+        'company_id', 'task_id', 'employee_id', 'status', 'employee_note', 'started_at', 'submitted_at', 'completed_at'
     ];
 
     protected function casts(): array
     {
         return [
+            'started_at'   => 'datetime',
             'submitted_at' => 'datetime',
+            'completed_at' => 'datetime',
         ];
     }
     
@@ -34,6 +36,46 @@ class TaskAssignment extends Model
     
     public function isLocked(): bool
     {
-        return $this->status === 'submitted';
+        return in_array($this->status, ['in_review', 'completed']);
+    }
+
+    public function isNotStarted(): bool
+    {
+        return $this->status === 'not_started' || $this->status === 'assigned';
+    }
+
+    public function isInProgress(): bool
+    {
+        return $this->status === 'in_progress';
+    }
+
+    public function isInReview(): bool
+    {
+        return $this->status === 'in_review' || $this->status === 'submitted';
+    }
+
+    public function isCompleted(): bool
+    {
+        return $this->status === 'completed';
+    }
+
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            'in_progress' => 'In Progress',
+            'in_review', 'submitted' => 'In Review',
+            'completed'   => 'Completed',
+            default        => 'Not Started',
+        };
+    }
+
+    public function statusBadgeClasses(): string
+    {
+        return match ($this->status) {
+            'in_progress' => 'bg-blue-100 text-blue-800 border-blue-200',
+            'in_review', 'submitted' => 'bg-amber-100 text-amber-800 border-amber-200',
+            'completed'   => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            default        => 'bg-slate-100 text-slate-700 border-slate-200',
+        };
     }
 }

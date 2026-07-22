@@ -9,8 +9,12 @@
 
         {{-- Header --}}
         <div class="text-center">
-            <h1 class="text-xl font-bold text-gray-900">Welcome back</h1>
-            <p class="mt-1 text-sm text-gray-500">Please login to your account</p>
+            <h1 class="text-xl font-bold text-gray-900">
+                {{ isset($isEmployee) && $isEmployee ? 'Employee Portal' : 'HR Portal Login' }}
+            </h1>
+            <p class="mt-1 text-sm text-gray-500">
+                {{ isset($isEmployee) && $isEmployee ? 'Sign in to your employee account' : 'Sign in to your HR & Management account' }}
+            </p>
         </div>
 
         {{-- Form --}}

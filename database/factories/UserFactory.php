@@ -25,6 +25,7 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
+            'company_id' => fn() => \App\Models\Company::firstOrCreate(['slug' => 'default-corp'], ['name' => 'Default Corp'])->id,
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),

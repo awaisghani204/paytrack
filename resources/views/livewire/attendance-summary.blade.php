@@ -151,7 +151,7 @@
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center">
                                         <div class="flex-shrink-0 h-10 w-10">
-                                            <x-ui.avatar :name="$employee->full_name" class="h-10 w-10" />
+                                            <x-ui.avatar :name="$employee->full_name" :src="$employee->profile_photo_url" class="h-10 w-10" />
                                         </div>
                                         <div class="ml-4">
                                             <div class="text-sm font-semibold text-gray-900">{{ $employee->full_name }}</div>
@@ -354,7 +354,7 @@
 
                     <div class="flex items-start justify-between relative z-10">
                         <div class="flex items-center gap-4">
-                            <x-ui.avatar :name="$emp->full_name" size="lg" />
+                            <x-ui.avatar :name="$emp->full_name" :src="$emp->profile_photo_url" size="lg" />
                             <div>
                                 <h2 class="text-lg font-bold">{{ $emp->full_name }}</h2>
                                 <p class="text-sm text-blue-200 mt-0.5">

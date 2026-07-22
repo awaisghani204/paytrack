@@ -11,7 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        \Illuminate\Support\Facades\DB::statement("ALTER TABLE attendances MODIFY status ENUM('present', 'absent', 'late', 'half_day', 'on_leave') DEFAULT 'present'");
+        if (\Illuminate\Support\Facades\DB::getDriverName() === 'mysql') {
+            \Illuminate\Support\Facades\DB::statement("ALTER TABLE attendances MODIFY status ENUM('present', 'absent', 'late', 'half_day', 'on_leave') DEFAULT 'present'");
+        }
     }
 
     /**
@@ -19,6 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        \Illuminate\Support\Facades\DB::statement("ALTER TABLE attendances MODIFY status ENUM('present', 'absent', 'late', 'half_day') DEFAULT 'present'");
+        if (\Illuminate\Support\Facades\DB::getDriverName() === 'mysql') {
+            \Illuminate\Support\Facades\DB::statement("ALTER TABLE attendances MODIFY status ENUM('present', 'absent', 'late', 'half_day') DEFAULT 'present'");
+        }
     }
 };

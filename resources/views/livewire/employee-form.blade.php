@@ -305,80 +305,100 @@
                 });
             };
 
-            const modal = document.getElementById('employeePhotoCropModal');
-            const imageEl = document.getElementById('employeeCropImage');
-            const zoomRange = document.getElementById('employeeZoomRange');
-            const outputInput = document.getElementById('employeeProfilePhotoCropped');
-            const preview = document.getElementById('employee-photo-preview');
-            const fallback = document.getElementById('employee-photo-fallback');
+        const outputInput = document.getElementById('employeeProfilePhotoCropped');
+        const preview = document.getElementById('employee-photo-preview');
+        const fallback = document.getElementById('employee-photo-fallback');
 
-            let cropper = null;
-            let objectUrl = null;
+        let cropper = null;
+        let objectUrl = null;
 
-            window.employeePhotoCropper = {
-                openFile(file) {
-                    if (!file) return;
-                    ensureCropper().then(() => {
-                        if (objectUrl) {
-                            URL.revokeObjectURL(objectUrl);
-                        }
-                        objectUrl = URL.createObjectURL(file);
-                        imageEl.src = objectUrl;
-                        modal.classList.remove('hidden');
-                        modal.classList.add('flex');
-
-                        setTimeout(() => {
-                            if (cropper) {
-                                cropper.destroy();
-                            }
-                            cropper = new window.Cropper(imageEl, {
-                                aspectRatio: 1,
-                                viewMode: 1,
-                                dragMode: 'move',
-                                autoCropArea: 1,
-                                responsive: true,
-                                background: false,
-                            });
-                            zoomRange.value = 100;
-                        }, 30);
-                    });
-                },
-                zoom(delta) {
-                    if (!cropper) return;
-                    cropper.zoom(delta);
-                },
-                close() {
-                    modal.classList.add('hidden');
-                    modal.classList.remove('flex');
-                    if (cropper) {
-                        cropper.destroy();
-                        cropper = null;
-                    }
+        window.employeePhotoCropper = {
+            openFile(file) {
+                if (!file) return;
+                ensureCropper().then(() => {
                     if (objectUrl) {
                         URL.revokeObjectURL(objectUrl);
-                        objectUrl = null;
                     }
-                },
-                confirm() {
-                    if (!cropper) return;
-                    const canvas = cropper.getCroppedCanvas({ width: 480, height: 480, imageSmoothingQuality: 'high' });
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+                    objectUrl = URL.createObjectURL(file);
+                    
+                    const imageEl = document.getElementById('employeeCropImage');
+                    const modal = document.getElementById('employeePhotoCropModal');
+                    const zoomRange = document.getElementById('employeeZoomRange');
+                    
+                    if (!imageEl || !modal) return;
+                    
+                    imageEl.src = objectUrl;
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+
+                    setTimeout(() => {
+                        if (cropper) {
+                            cropper.destroy();
+                        }
+                        cropper = new window.Cropper(imageEl, {
+                            aspectRatio: 1,
+                            viewMode: 1,
+                            dragMode: 'move',
+                            autoCropArea: 1,
+                            responsive: true,
+                            background: false,
+                        });
+                        if (zoomRange) zoomRange.value = 100;
+                    }, 30);
+                });
+            },
+            zoom(delta) {
+                if (!cropper) return;
+                cropper.zoom(delta);
+            },
+            close() {
+                const modal = document.getElementById('employeePhotoCropModal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+                if (cropper) {
+                    cropper.destroy();
+                    cropper = null;
+                }
+                if (objectUrl) {
+                    URL.revokeObjectURL(objectUrl);
+                    objectUrl = null;
+                }
+            },
+            confirm() {
+                if (!cropper) return;
+                const outputInput = document.getElementById('employeeProfilePhotoCropped');
+                const preview = document.getElementById('employee-photo-preview');
+                const fallback = document.getElementById('employee-photo-fallback');
+                
+                const canvas = cropper.getCroppedCanvas({ width: 480, height: 480, imageSmoothingQuality: 'high' });
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+                
+                if (outputInput) {
                     outputInput.value = dataUrl;
                     outputInput.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+                
+                if (preview) {
                     preview.src = dataUrl;
                     preview.classList.remove('hidden');
-                    if (fallback) {
-                        fallback.classList.add('hidden');
-                    }
-                    this.close();
                 }
-            };
+                
+                if (fallback) {
+                    fallback.classList.add('hidden');
+                }
+                this.close();
+            }
+        };
 
-            zoomRange.addEventListener('input', () => {
+        document.addEventListener('input', (e) => {
+            if (e.target && e.target.id === 'employeeZoomRange') {
                 if (!cropper) return;
-                const ratio = parseInt(zoomRange.value, 10) / 100;
+                const ratio = parseInt(e.target.value, 10) / 100;
                 cropper.zoomTo(ratio);
-            });
-        })();
-    </script>
+            }
+        });
+    })();
+</script>
 </div>
