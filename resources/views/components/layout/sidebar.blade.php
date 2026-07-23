@@ -96,6 +96,18 @@
             Projects
         </a>
 
+        <!-- Performance Leaderboard -->
+        <a href="{{ route('performance.index') }}" wire:navigate
+           class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors relative {{ request()->routeIs('performance.*') ? 'bg-navy-light/40 text-white' : 'text-gray-300 hover:bg-navy-light/20 hover:text-white' }}">
+            @if(request()->routeIs('performance.*'))
+                <div class="absolute left-0 top-0 bottom-0 w-1 bg-green-400 rounded-r-md"></div>
+            @endif
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-6.75c-.621 0-1.125.504-1.125 1.125v3.375m9 0h3m-12 0h-3m15-1.5a1.875 1.875 0 00-1.875-1.875H18a1.875 1.875 0 00-1.875 1.875M6 17.25a1.875 1.875 0 01-1.875-1.875V15a1.875 1.875 0 011.875-1.875H6m12 0a1.875 1.875 0 011.875 1.875v.375a1.875 1.875 0 01-1.875 1.875M12 3.75l2.25 4.563 5.034.732-3.642 3.55.86 5.012L12 15.247l-4.502 2.368.86-5.012-3.642-3.55 5.034-.732L12 3.75z" />
+            </svg>
+            Performance
+        </a>
+
         <!-- Payroll -->
         <a href="{{ route('payroll.index') }}" wire:navigate
            class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors relative {{ request()->routeIs('payroll.*') ? 'bg-navy-light/40 text-white' : 'text-gray-300 hover:bg-navy-light/20 hover:text-white' }}">

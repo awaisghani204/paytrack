@@ -7,16 +7,42 @@ use Illuminate\Database\Eloquent\Model;
 class TaskAssignment extends Model
 {
     protected $fillable = [
-        'company_id', 'task_id', 'employee_id', 'status', 'employee_note', 'started_at', 'submitted_at', 'completed_at'
+        'company_id', 'task_id', 'employee_id', 'status', 'employee_note', 'started_at', 'submitted_at', 'completed_at',
+        'client_review', 'client_review_note', 'client_reviewed_at'
     ];
 
     protected function casts(): array
     {
         return [
-            'started_at'   => 'datetime',
-            'submitted_at' => 'datetime',
-            'completed_at' => 'datetime',
+            'started_at'         => 'datetime',
+            'submitted_at'       => 'datetime',
+            'completed_at'       => 'datetime',
+            'client_reviewed_at' => 'datetime',
         ];
+    }
+
+    public function clientReviewLabel(): string
+    {
+        return match ($this->client_review) {
+            'excellent'         => '⭐⭐⭐⭐⭐ Excellent',
+            'successful'        => '⭐⭐⭐⭐ Successful',
+            'satisfactory'      => '⭐⭐⭐ Satisfactory',
+            'needs_improvement' => '⭐⭐ Needs Improvement',
+            'rejected'          => '⭐ Rejected',
+            default             => 'Pending Review',
+        };
+    }
+
+    public function clientReviewBadgeClasses(): string
+    {
+        return match ($this->client_review) {
+            'excellent'         => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            'successful'        => 'bg-blue-50 text-blue-700 border-blue-200',
+            'satisfactory'      => 'bg-amber-50 text-amber-700 border-amber-200',
+            'needs_improvement' => 'bg-orange-50 text-orange-700 border-orange-200',
+            'rejected'          => 'bg-rose-50 text-rose-700 border-rose-200',
+            default             => 'bg-gray-50 text-gray-500 border-gray-200',
+        };
     }
     
     public function task()

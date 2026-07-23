@@ -105,6 +105,36 @@ class Dashboard extends Component
             ->values()
             ->all();
 
+        // Performance Score & Rank Calculation
+        $performanceData = \App\Support\PerformanceScorer::forEmployee(
+            $employee->id,
+            $selectedDate->year,
+            $selectedDate->month,
+            $employee->company_id ?? 1
+        );
+
+        $allCompanyEmployees = \App\Models\Employee::where('status', 'active')
+            ->where('company_id', $employee->company_id ?? 1)
+            ->get();
+
+        $rankedEmployees = $allCompanyEmployees->map(function ($emp) use ($selectedDate, $employee) {
+            $score = \App\Support\PerformanceScorer::forEmployee(
+                $emp->id,
+                $selectedDate->year,
+                $selectedDate->month,
+                $employee->company_id ?? 1
+            );
+            return [
+                'id' => $emp->id,
+                'score' => $score['total_score'],
+            ];
+        })->sortByDesc('score')->values();
+
+        $rankIndex = $rankedEmployees->search(fn($item) => $item['id'] === $employee->id);
+        $rankPosition = $rankIndex !== false ? $rankIndex + 1 : 1;
+        $totalRankedCount = $rankedEmployees->count();
+        $isEmployeeOfTheMonth = ($rankPosition === 1 && $performanceData['total_score'] > 0);
+
         return view('livewire.employee.dashboard', compact(
             'greeting',
             'employee',
@@ -118,7 +148,11 @@ class Dashboard extends Component
             'pendingLeaveCount',
             'recentActivity',
             'availableMonths',
-            'displayMonth'
+            'displayMonth',
+            'performanceData',
+            'rankPosition',
+            'totalRankedCount',
+            'isEmployeeOfTheMonth'
         ))->layout('layouts.employee', ['title' => 'Dashboard']);
     }
 }

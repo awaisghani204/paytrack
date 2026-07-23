@@ -18,7 +18,7 @@
     <body class="font-sans text-gray-900 antialiased overflow-x-hidden">
         <div class="flex min-h-screen">
             <!-- Left Pane: Form Content -->
-            <div class="flex flex-1 flex-col items-center justify-center {{ isset($isEmployee) && $isEmployee ? 'bg-gradient-to-br from-indigo-50 via-white to-purple-50' : 'bg-gray-50' }} py-12 px-4 sm:px-6 lg:px-8 z-10 lg:shadow-[10px_0_25px_-5px_rgba(0,0,0,0.1)]">
+            <div class="flex flex-1 flex-col items-center justify-center {{ isset($isEmployee) && $isEmployee ? 'bg-gradient-to-br from-indigo-50 via-white to-purple-50' : 'bg-gray-50' }} py-12 px-4 sm:px-6 lg:px-8 relative lg:shadow-[10px_0_25px_-5px_rgba(0,0,0,0.1)]">
                 <div class="w-full max-w-[420px]">
                     {{ $slot }}
                 </div>
@@ -35,7 +35,7 @@
                     <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-purple-500/20 blur-3xl"></div>
                     <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-blue-400/20 blur-3xl"></div>
 
-                    <div class="relative w-full max-w-xl z-10 flex flex-col items-center justify-center text-center px-12">
+                    <div class="relative w-full max-w-xl flex flex-col items-center justify-center text-center px-12">
                         <!-- Employee Welcome Illustration -->
                         <style>
                             @keyframes float-illustration {
@@ -69,7 +69,7 @@
                     <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-blue-500/10 blur-3xl"></div>
                     <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-indigo-500/10 blur-3xl"></div>
 
-                    <div class="relative w-full max-w-xl z-10 flex flex-col items-center justify-center text-center px-12">
+                    <div class="relative w-full max-w-xl flex flex-col items-center justify-center text-center px-12">
                         <!-- Professional Dashboard/Analytics Lottie -->
                         <lottie-player 
                             src="https://assets3.lottiefiles.com/packages/lf20_qp1q7mct.json" 

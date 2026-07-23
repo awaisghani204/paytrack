@@ -81,13 +81,14 @@ class DashboardController extends Controller
             ->values()
             ->all();
 
-        // Fetch nearest upcoming tasks that are due today or in the future
-        // We exclude tasks where all assignments have been submitted.
-        $upcomingTasksRaw = \App\Models\Task::where('due_date', '>=', $now->startOfDay())
+        // Fetch nearest upcoming tasks that are pending completion
+        $companyId = auth()->user()->company_id ?? 1;
+
+        $upcomingTasksRaw = \App\Models\Task::where('company_id', $companyId)
             ->where(function ($query) {
                 $query->doesntHave('assignments')
                       ->orWhereHas('assignments', function ($q) {
-                          $q->where('status', 'assigned');
+                          $q->where('status', '!=', 'completed');
                       });
             })
             ->orderBy('due_date', 'asc')
@@ -95,13 +96,29 @@ class DashboardController extends Controller
             ->get();
             
         $upcomingTasks = $upcomingTasksRaw->map(function ($task) use ($now) {
-            $daysUntilDue = $now->startOfDay()->diffInDays($task->due_date->startOfDay(), false);
+            $daysUntilDue = $task->due_date 
+                ? (int) $now->startOfDay()->diffInDays($task->due_date->startOfDay(), false)
+                : 999;
             
+            if ($daysUntilDue < 0) {
+                $dueLabel = 'Overdue (' . $task->due_date->format('M j') . ')';
+                $isUrgent = true;
+            } elseif ($daysUntilDue === 0) {
+                $dueLabel = 'Today';
+                $isUrgent = true;
+            } elseif ($daysUntilDue === 1) {
+                $dueLabel = 'Tomorrow';
+                $isUrgent = true;
+            } else {
+                $dueLabel = $task->due_date ? $task->due_date->format('M j') : 'No Due Date';
+                $isUrgent = $daysUntilDue <= 2;
+            }
+
             return (object)[
                 'title' => $task->title,
                 'description' => $task->description,
-                'is_urgent' => $daysUntilDue <= 2,
-                'due_label' => $daysUntilDue === 0 ? 'Today' : ($daysUntilDue === 1 ? 'Tomorrow' : $task->due_date->format('M j')),
+                'is_urgent' => $isUrgent,
+                'due_label' => $dueLabel,
                 'id' => $task->id
             ];
         });

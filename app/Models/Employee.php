@@ -84,4 +84,9 @@ class Employee extends Model
     {
         return $this->hasOne(User::class);
     }
+
+    public function performanceRatings(): HasMany
+    {
+        return $this->hasMany(PerformanceRating::class);
+    }
 }

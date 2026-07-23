@@ -107,6 +107,91 @@
         </x-portal.card>
     </div>
 
+    <!-- 3. PERFORMANCE & RANK CARD -->
+    <div class="mb-8">
+        <x-portal.card class="bg-gradient-to-br from-white via-purple-50/20 to-indigo-50/40 border border-purple-100 shadow-sm relative overflow-hidden">
+            @if($isEmployeeOfTheMonth)
+                <div class="absolute -right-6 -top-6 w-32 h-32 bg-amber-400/20 rounded-full blur-2xl pointer-events-none"></div>
+            @endif
+
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                {{-- Left: Rank & Title --}}
+                <div class="flex items-center gap-4">
+                    <div class="relative shrink-0">
+                        @if($isEmployeeOfTheMonth)
+                            <div class="w-16 h-16 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-3xl shadow-md border-2 border-amber-300">
+                                🏆
+                            </div>
+                        @else
+                            <div class="w-16 h-16 rounded-2xl bg-navy text-white flex flex-col items-center justify-center shadow-md">
+                                <span class="text-xs font-semibold text-gray-300 uppercase">Rank</span>
+                                <span class="text-xl font-black">#{{ $rankPosition }}</span>
+                            </div>
+                        @endif
+                    </div>
+
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="text-lg font-bold text-gray-900">My Monthly Performance</h3>
+                            @if($isEmployeeOfTheMonth)
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500 text-white shadow-xs">
+                                    🏆 Employee of the Month
+                                </span>
+                            @else
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-900">
+                                    Ranked #{{ $rankPosition }} of {{ $totalRankedCount }} Employees
+                                </span>
+                            @endif
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">Calculated for {{ $displayMonth }} using tasks, client feedback, and attendance.</p>
+                    </div>
+                </div>
+
+                {{-- Center: 5 Pillars Mini Breakdown --}}
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 flex-1 max-w-xl">
+                    <div class="bg-white/80 p-2.5 rounded-xl border border-gray-100">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">On-Time</span>
+                        <div class="flex items-center justify-between mt-1">
+                            <span class="text-xs font-extrabold text-emerald-700">{{ $performanceData['on_time_score'] }}%</span>
+                            <span class="text-[10px] text-gray-400 font-medium">{{ $performanceData['on_time_count'] }}/{{ $performanceData['completed_count'] }}</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/80 p-2.5 rounded-xl border border-gray-100">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">Completion</span>
+                        <div class="flex items-center justify-between mt-1">
+                            <span class="text-xs font-extrabold text-blue-700">{{ $performanceData['completion_score'] }}%</span>
+                            <span class="text-[10px] text-gray-400 font-medium">{{ $performanceData['completed_count'] }}/{{ $performanceData['assigned_count'] }}</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/80 p-2.5 rounded-xl border border-gray-100">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">Client Review</span>
+                        <div class="flex items-center justify-between mt-1">
+                            <span class="text-xs font-extrabold text-purple-700">{{ $performanceData['client_score'] }}%</span>
+                            <span class="text-[10px] text-purple-400 font-medium">{{ $performanceData['reviewed_count'] }} rev</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/80 p-2.5 rounded-xl border border-gray-100">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">Attendance</span>
+                        <div class="flex items-center justify-between mt-1">
+                            <span class="text-xs font-extrabold text-slate-700">{{ $performanceData['attendance_score'] }}%</span>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Right: Overall Score Badge --}}
+                <div class="flex items-center gap-3 self-end lg:self-center shrink-0">
+                    <div class="text-right">
+                        <span class="text-xs font-bold text-gray-400 block uppercase tracking-wider">Overall Score</span>
+                        <span class="text-3xl font-black text-navy">{{ $performanceData['total_score'] }} <span class="text-xs text-gray-400 font-semibold">/ 100</span></span>
+                    </div>
+                </div>
+            </div>
+        </x-portal.card>
+    </div>
+
     <!-- Modals -->
     <x-ui.modal wire:model="showRequestModal" maxWidth="md">
         <div class="px-6 py-5 text-left">

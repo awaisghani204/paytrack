@@ -77,6 +77,24 @@ class TaskDetail extends Component
         session()->flash('success', 'Task difficulty updated to ' . ucfirst($difficulty) . '.');
     }
 
+    public function setClientReview(int $assignmentId, string $review, ?string $note = null)
+    {
+        $validReviews = ['excellent', 'successful', 'satisfactory', 'needs_improvement', 'rejected'];
+        if (!in_array($review, $validReviews)) {
+            return;
+        }
+
+        $assignment = TaskAssignment::where('task_id', $this->task->id)->findOrFail($assignmentId);
+        $assignment->update([
+            'client_review'      => $review,
+            'client_review_note' => trim($note) ?: null,
+            'client_reviewed_at' => now(),
+        ]);
+
+        $this->loadTaskData($this->task);
+        session()->flash('success', "Client review recorded for {$assignment->employee->full_name}.");
+    }
+
     public function render()
     {
         return view('livewire.task-detail')->layout('layouts.app', ['title' => 'Task Details']);

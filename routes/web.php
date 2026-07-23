@@ -25,6 +25,7 @@ Route::middleware(['auth', 'no-cache'])->group(function () {
         Route::get('/tasks', \App\Livewire\TaskList::class)->name('tasks.index');
         Route::get('/tasks/create', \App\Livewire\TaskCreate::class)->name('tasks.create');
         Route::get('/tasks/{task}/detail', \App\Livewire\TaskDetail::class)->name('tasks.detail');
+        Route::get('/performance', \App\Livewire\PerformanceLeaderboard::class)->name('performance.index');
 
         // Attendance
         Route::view('/attendance/summary', 'attendance.summary')->name('attendance.summary');

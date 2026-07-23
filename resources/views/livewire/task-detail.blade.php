@@ -199,6 +199,63 @@
                                     @endif
                                 </div>
                             @endif
+
+                            <!-- Client Feedback / Review Section (HR Only) -->
+                            <div class="mt-4 pt-4 border-t border-gray-100" x-data="{ editingReview: {{ $assignment->client_review ? 'false' : 'true' }}, review: '{{ $assignment->client_review ?? 'successful' }}', note: '{{ addslashes($assignment->client_review_note ?? '') }}' }">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-purple-900 flex items-center gap-1.5">
+                                        <span>💬 Client Review & Feedback</span>
+                                        <span class="text-[10px] text-purple-700 bg-purple-100 font-bold px-2 py-0.5 rounded-full">Performance Factor</span>
+                                    </h4>
+                                    @if($assignment->client_review)
+                                        <button type="button" @click="editingReview = !editingReview" class="text-xs text-purple-700 hover:underline font-semibold">
+                                            <span x-text="editingReview ? 'Cancel' : 'Edit Review'"></span>
+                                        </button>
+                                    @endif
+                                </div>
+
+                                <!-- Saved View -->
+                                <div x-show="!editingReview" class="bg-purple-50/60 border border-purple-100 p-3.5 rounded-xl flex items-start justify-between gap-3">
+                                    <div>
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-extrabold border {{ $assignment->clientReviewBadgeClasses() }}">
+                                            {{ $assignment->clientReviewLabel() }}
+                                        </span>
+                                        @if($assignment->client_review_note)
+                                            <p class="text-xs text-gray-700 mt-2 italic bg-white/80 p-2 rounded-lg border border-purple-100">
+                                                "{{ $assignment->client_review_note }}"
+                                            </p>
+                                        @endif
+                                    </div>
+                                    <div class="text-[11px] text-purple-600 font-medium shrink-0">
+                                        {{ $assignment->client_reviewed_at ? $assignment->client_reviewed_at->format('M j, Y') : '' }}
+                                    </div>
+                                </div>
+
+                                <!-- Form View -->
+                                <div x-show="editingReview" class="bg-purple-50/40 border border-purple-200/80 p-3.5 rounded-xl space-y-3">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-700 mb-1">Client Feedback Level</label>
+                                            <select x-model="review" class="w-full text-xs font-bold rounded-lg border-purple-300 focus:ring-purple-500 focus:border-purple-500 bg-white">
+                                                <option value="excellent">⭐⭐⭐⭐⭐ Excellent (100% Score)</option>
+                                                <option value="successful">⭐⭐⭐⭐ Successful (80% Score)</option>
+                                                <option value="satisfactory">⭐⭐⭐ Satisfactory (60% Score)</option>
+                                                <option value="needs_improvement">⭐⭐ Needs Improvement (35% Score)</option>
+                                                <option value="rejected">⭐ Rejected (10% Score)</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-700 mb-1">Client Note / Feedback (Optional)</label>
+                                            <input type="text" x-model="note" placeholder="e.g. Loved the design, delivered ahead of schedule" class="w-full text-xs rounded-lg border-purple-300 focus:ring-purple-500 focus:border-purple-500 bg-white" />
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-end">
+                                        <button type="button" @click="$wire.setClientReview({{ $assignment->id }}, review, note); editingReview = false" class="text-xs font-bold text-white bg-purple-700 hover:bg-purple-800 px-3.5 py-1.5 rounded-lg shadow-sm transition-colors">
+                                            Save Client Review
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     @endforeach
                 </div>
