@@ -92,6 +92,15 @@ class TaskList extends Component
         }
     }
 
+    public function deleteTask($taskId)
+    {
+        $task = Task::find($taskId);
+        if ($task) {
+            $task->delete();
+            session()->flash('success', 'Task deleted successfully.');
+        }
+    }
+
     public function render()
     {
         $tasks = Task::query()

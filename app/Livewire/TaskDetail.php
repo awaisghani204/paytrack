@@ -95,6 +95,15 @@ class TaskDetail extends Component
         session()->flash('success', "Client review recorded for {$assignment->employee->full_name}.");
     }
 
+    public function deleteTask()
+    {
+        if ($this->task) {
+            $this->task->delete();
+            session()->flash('success', 'Task deleted successfully.');
+            return redirect()->route('tasks.index');
+        }
+    }
+
     public function render()
     {
         return view('livewire.task-detail')->layout('layouts.app', ['title' => 'Task Details']);

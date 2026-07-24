@@ -119,8 +119,6 @@ MAIL_FROM_NAME="${APP_NAME}"
 
 For detailed production deployment instructions (cPanel / shared hosting / VPS, SSL, environment optimization, cron backups, and email setup), please check [DEPLOYMENT_NOTES.md](file:///c:/Users/awais/Desktop/HRMSS/HR-Management/DEPLOYMENT_NOTES.md).
 
----
+## 🔒 License & Ownership
 
-## 📄 License
-
-This project is open-sourced under the [MIT license](LICENSE).
+Copyright &copy; {{ date('Y') }} PayTrack HRMSS. All rights reserved. Proprietary and confidential. Unauthorized copying, distribution, or reproduction of this software is strictly prohibited.
