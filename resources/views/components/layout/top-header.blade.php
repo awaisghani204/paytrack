@@ -36,34 +36,34 @@
         </div>
 
         <!-- Right side icons & user profile -->
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
             <!-- Optional page-specific header actions (e.g., month selector) -->
             @if($headerActions)
                 {{ $headerActions }}
             @endif
 
-            <div class="ml-4 flex items-center md:ml-6 gap-3">
+            <div class="ml-1 sm:ml-4 flex items-center gap-2">
                 <livewire:notification-bell />
             </div>
 
             <!-- Help -->
-            <button type="button" class="p-2 text-gray-400 hover:text-gray-500 hover:bg-gray-100 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy transition-colors" aria-label="Help">
+            <button type="button" class="hidden sm:block p-2 text-gray-400 hover:text-gray-500 hover:bg-gray-100 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy transition-colors" aria-label="Help">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
                 </svg>
             </button>
 
             <!-- Divider -->
-            <div class="h-8 border-l border-gray-200"></div>
+            <div class="h-8 border-l border-gray-200 hidden sm:block"></div>
 
             <!-- User Block -->
-            <div class="relative" x-data="{ profileMenuOpen: false }" @click.outside="profileMenuOpen = false">
+            <div class="relative shrink-0" x-data="{ profileMenuOpen: false }" @click.outside="profileMenuOpen = false">
                 <button type="button"
                         @click="profileMenuOpen = !profileMenuOpen"
-                        class="flex items-center gap-3 rounded-full px-2 py-1 transition-colors hover:bg-gray-100"
+                        class="flex items-center gap-2 sm:gap-3 rounded-full px-1 sm:px-2 py-1 transition-colors hover:bg-gray-100"
                         aria-label="Open profile menu"
                         :aria-expanded="profileMenuOpen">
-                    <div class="hidden sm:block text-right">
+                    <div class="hidden md:block text-right">
                         <p class="text-sm font-semibold text-gray-900 leading-none mb-1">{{ auth()->user()->name ?? 'Guest User' }}</p>
                         @php
                             $role = 'User';
@@ -74,7 +74,7 @@
                         <p class="text-xs text-gray-500 leading-none">{{ $role }}</p>
                     </div>
                     <x-ui.avatar :name="auth()->user()->name ?? 'Guest'" :src="auth()->user()?->profile_photo_url" />
-                    <svg class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                    <svg class="h-4 w-4 text-gray-400 hidden sm:block" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                     </svg>
                 </button>
@@ -102,6 +102,13 @@
                         </svg>
                         Profile Settings
                     </a>
+                    <button type="button" onclick="if (confirm('Are you sure you want to log out?')) { document.getElementById('admin-logout-form').submit(); }" class="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-rose-600 transition-colors hover:bg-rose-50">
+                        <svg class="h-4 w-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-7.5A2.25 2.25 0 003.75 5.25v13.5A2.25 2.25 0 006 21h7.5a2.25 2.25 0 002.25-2.25V15" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 12h8.25m0 0-3-3m3 3-3 3" />
+                        </svg>
+                        Logout
+                    </button>
                 </div>
             </div>
 
@@ -112,16 +119,17 @@
             <button
                 type="button"
                 onclick="if (confirm('Are you sure you want to log out?')) { document.getElementById('admin-logout-form').submit(); }"
-                class="group relative inline-flex items-stretch overflow-hidden rounded-[1rem] border border-rose-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+                class="group relative inline-flex items-stretch shrink-0 overflow-hidden rounded-[1rem] border border-rose-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
                 aria-label="Logout"
+                title="Logout"
             >
-                <span class="flex items-center bg-gradient-to-br from-rose-600 to-rose-700 px-3 py-2 text-white">
+                <span class="flex items-center bg-gradient-to-br from-rose-600 to-rose-700 px-3 py-2 text-white shrink-0">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-7.5A2.25 2.25 0 003.75 5.25v13.5A2.25 2.25 0 006 21h7.5a2.25 2.25 0 002.25-2.25V15" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 12h8.25m0 0-3-3m3 3-3 3" />
                     </svg>
                 </span>
-                <span class="px-4 py-2 text-sm font-semibold tracking-wide text-slate-700 transition-colors group-hover:text-rose-700">
+                <span class="px-3 py-2 text-sm font-semibold tracking-wide text-slate-700 transition-colors group-hover:text-rose-700 hidden md:inline-block">
                     Logout
                 </span>
             </button>
