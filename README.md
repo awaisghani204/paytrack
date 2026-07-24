@@ -1,58 +1,120 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# HRMSS - Human Resource Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A comprehensive, multi-tenant **Human Resource & Payroll Management System** built on the **TALL Stack** (Tailwind CSS, Alpine.js, Laravel 11+, Livewire 4). 
 
-## About Laravel
+Designed for multi-company operations, role-based access control, attendance tracking, leave management, automated payroll generation with PDF payslips, and task-based performance leaderboards.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🌟 Key Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 🏢 1. Multi-Company & Tenant Isolation
+* **Company Registration & Onboarding**: Public signup workflow for new companies.
+* **Automatic Data Scoping**: Built-in `BelongsToCompany` global scope ensuring complete database isolation per company.
+* **Company Profile & Settings**: Custom department, designation, and salary component configurations per company.
 
-## Learning Laravel
+### 🔐 2. Role-Based Portals (RBAC)
+* Powered by `spatie/laravel-permission` with distinct access tiers:
+  * **Admin / HR Portal**: Full access to employee directory, attendance approvals, leave management, task assignments, and payroll processing.
+  * **Employee Portal (`/my/*`)**: Dedicated self-service dashboard for employees to submit leave requests, request attendance corrections, view assigned tasks, and download payslips.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 👥 3. Employee Management
+* Complete employee directory with profile management, department & designation mapping, CNIC records, contact details, and employment statuses.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### ⏱️ 4. Daily Attendance & Corrections
+* **Real-time Tracking**: Monitor daily employee check-ins, check-outs, presence, absence, late arrivals, and leave status.
+* **Interactive Dashboard Summary**: Real-time status cards on the main HR dashboard and attendance pages.
+* **Attendance Correction Requests**: Employee-initiated attendance requests subject to HR review and approval.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### 🌴 5. Leave Request System
+* Leave application submission for employees with real-time balance tracking.
+* HR management dashboard for reviewing, approving, or rejecting leave applications.
 
-## Agentic Development
+### 💰 6. Payroll & PDF Payslips
+* Flexible base salary, earnings allowances, and deduction components.
+* One-click monthly payroll processing run.
+* Dynamic, downloadable **PDF Payslips** generated via `barryvdh/laravel-dompdf`.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 📊 7. Task Management & Performance Leaderboard
+* Task creation, assignment, file attachments, and due-date tracking.
+* Real-time **Employee Performance Leaderboard** computing scores based on task completion and quality ratings.
 
-```bash
-composer require laravel/boost --dev
+---
 
-php artisan boost:install
+## 🛠️ Tech Stack
+
+* **Framework**: [Laravel 11+](https://laravel.com)
+* **Frontend Reactivity**: [Livewire 4](https://livewire.laravel.com) & [Alpine.js](https://alpinejs.dev)
+* **Styling**: [Tailwind CSS 4](https://tailwindcss.com)
+* **Database**: MySQL / SQLite (with Eloquent ORM)
+* **Role Management**: [Spatie Laravel-Permission](https://spatie.be/docs/laravel-permission)
+* **PDF Generator**: [Laravel DomPDF](https://github.com/barryvdh/laravel-dompdf)
+* **Asset Bundler**: [Vite](https://vitejs.dev)
+
+---
+
+## 🚀 Getting Started (Local Development)
+
+### Prerequisites
+* PHP >= 8.3
+* Composer >= 2.0
+* Node.js >= 18.x & npm
+
+### Installation Steps
+
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/your-repo/HRMSS.git
+   cd HRMSS/HR-Management
+   ```
+
+2. **Install PHP & Node dependencies**:
+   ```bash
+   composer install
+   npm install
+   ```
+
+3. **Configure Environment File**:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+4. **Run Database Migrations & Seeders**:
+   ```bash
+   php artisan migrate --seed
+   ```
+
+5. **Start Local Development Servers**:
+   ```bash
+   npm run dev
+   # In another terminal:
+   php artisan serve
+   ```
+   Or launch concurrently using composer:
+   ```bash
+   composer run dev
+   ```
+
+---
+
+## 🔐 Environment Configuration (.env)
+
+Make sure to configure your mail server settings for employee invites and notifications:
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.hostinger.com
+MAIL_PORT=465
+MAIL_USERNAME=noreply@yourdomain.com
+MAIL_PASSWORD=your_password
+MAIL_ENCRYPTION=ssl
+MAIL_FROM_ADDRESS="noreply@yourdomain.com"
+MAIL_FROM_NAME="${APP_NAME}"
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## 📄 License
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced under the [MIT license](LICENSE).
