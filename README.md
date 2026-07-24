@@ -115,6 +115,12 @@ MAIL_FROM_NAME="${APP_NAME}"
 
 ---
 
+## 🚀 Deployment
+
+For detailed production deployment instructions (cPanel / shared hosting / VPS, SSL, environment optimization, cron backups, and email setup), please check [DEPLOYMENT_NOTES.md](file:///c:/Users/awais/Desktop/HRMSS/HR-Management/DEPLOYMENT_NOTES.md).
+
+---
+
 ## 📄 License
 
 This project is open-sourced under the [MIT license](LICENSE).
