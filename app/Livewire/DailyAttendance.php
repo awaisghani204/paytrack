@@ -222,6 +222,7 @@ class DailyAttendance extends Component
             'presentCount' => $counts['present'],
             'absentCount' => $counts['absent'],
             'lateCount' => $counts['late'],
+            'leaveCount' => $counts['on_leave'],
             'avatarEmployees' => $avatarEmployees,
             'remainingCount' => $remainingCount,
         ]);

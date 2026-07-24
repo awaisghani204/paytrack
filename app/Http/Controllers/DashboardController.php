@@ -51,6 +51,7 @@ class DashboardController extends Controller
         $presentCount = (int) ($todayAttendanceCounts['present'] ?? 0);
         $absentCount = (int) ($todayAttendanceCounts['absent'] ?? 0);
         $lateCount = (int) ($todayAttendanceCounts['late'] ?? 0);
+        $leaveCount = (int) ($todayAttendanceCounts['on_leave'] ?? 0);
 
         $payrollStatusText = '—';
         $daysUntilPayroll = 0;
@@ -135,6 +136,7 @@ class DashboardController extends Controller
             'presentCount',
             'absentCount',
             'lateCount',
+            'leaveCount',
             'payrollStatusText',
             'daysUntilPayroll',
             'nextPayoutDate',

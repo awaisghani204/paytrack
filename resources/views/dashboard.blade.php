@@ -77,8 +77,8 @@
                     <p class="text-xs text-gray-500 mt-0.5">Absent</p>
                 </div>
                 <div>
-                    <p class="text-xl font-bold text-gray-900">{{ $lateCount }}</p>
-                    <p class="text-xs text-gray-500 mt-0.5">Late</p>
+                    <p class="text-xl font-bold text-amber-600">{{ $leaveCount }}</p>
+                    <p class="text-xs text-gray-500 mt-0.5">Leave</p>
                 </div>
             </div>
             <p class="mt-3 text-xs text-gray-500 text-center">

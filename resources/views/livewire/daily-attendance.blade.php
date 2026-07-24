@@ -206,6 +206,10 @@
                 <span class="h-2.5 w-2.5 rounded-full bg-gray-800"></span>
                 {{ $lateCount }} Late
             </span>
+            <span class="flex items-center gap-1.5 text-sm font-medium text-gray-600">
+                <span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span>
+                {{ $leaveCount }} Leave
+            </span>
         </div>
     </div>
 
