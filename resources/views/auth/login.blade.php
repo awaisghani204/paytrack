@@ -57,7 +57,7 @@
                         Password
                     </label>
                     @if (Route::has('password.request'))
-                        <a href="{{ route('password.request') }}"
+                        <a href="{{ route('password.request', ['type' => (isset($isEmployee) && $isEmployee) ? 'employee' : 'hr']) }}"
                            class="text-xs font-medium text-navy hover:underline">
                             Forgot password?
                         </a>

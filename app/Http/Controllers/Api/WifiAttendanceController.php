@@ -74,8 +74,31 @@ class WifiAttendanceController extends Controller
             ], 404);
         }
 
-        $today = Carbon::today()->toDateString();
-        $now = Carbon::now();
+        // Extract custom timestamp/time payload if supplied by device or router
+        $rawTime = $request->input('timestamp') 
+            ?? $request->input('time') 
+            ?? $request->input('date_time') 
+            ?? $request->input('datetime');
+
+        if ($rawTime) {
+            try {
+                if (is_numeric($rawTime)) {
+                    $ts = (int) $rawTime;
+                    if ($ts > 2000000000) {
+                        $ts = (int) ($ts / 1000); // convert milliseconds to seconds
+                    }
+                    $now = Carbon::createFromTimestamp($ts)->setTimezone(config('app.timezone'));
+                } else {
+                    $now = Carbon::parse($rawTime)->setTimezone(config('app.timezone'));
+                }
+            } catch (\Throwable $e) {
+                $now = Carbon::now();
+            }
+        } else {
+            $now = Carbon::now();
+        }
+
+        $today = $now->toDateString();
 
         // 4. Process Status Code 1: Sign-In / Check-In
         if ($statusCode === 1) {

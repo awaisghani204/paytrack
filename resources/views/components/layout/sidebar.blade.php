@@ -151,6 +151,13 @@
                 @endif
                 Designations
             </a>
+            <a href="{{ route('settings.shifts') }}" wire:navigate
+               class="flex items-center gap-2 rounded-md pl-11 pr-3 py-2 text-sm transition-colors {{ request()->routeIs('settings.shifts') ? 'text-white font-medium' : 'text-gray-400 hover:text-white' }}">
+                @if(request()->routeIs('settings.shifts'))
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>
+                @endif
+                Shifts
+            </a>
             <a href="{{ route('settings.salary-components') }}" wire:navigate
                class="flex items-center gap-2 rounded-md pl-11 pr-3 py-2 text-sm transition-colors {{ request()->routeIs('settings.salary-components') ? 'text-white font-medium' : 'text-gray-400 hover:text-white' }}">
                 @if(request()->routeIs('settings.salary-components'))

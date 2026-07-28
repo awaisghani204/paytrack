@@ -3,6 +3,7 @@
       ['route' => 'settings.company', 'label' => 'Company Profile'],
       ['route' => 'settings.departments', 'label' => 'Departments'],
       ['route' => 'settings.designations', 'label' => 'Designations'],
+      ['route' => 'settings.shifts', 'label' => 'Shifts'],
       ['route' => 'settings.salary-components', 'label' => 'Salary Components'],
   ] as $tab)
     <a href="{{ route($tab['route']) }}" wire:navigate

@@ -35,6 +35,7 @@ class EmployeeList extends Component
     public string $cnicNumber = '';
     public string $email = '';
     public string $androidId = '';
+    public ?int $shiftId = null;
     public string $status = 'active';
     protected $paginationTheme = 'tailwind';
 
@@ -45,7 +46,7 @@ class EmployeeList extends Component
 
     public function openEmployeeModal(int $employeeId, string $mode = 'view'): void
     {
-        $employee = Employee::with(['department', 'designation'])->findOrFail($employeeId);
+        $employee = Employee::with(['department', 'designation', 'shift'])->findOrFail($employeeId);
 
         $this->selectedEmployeeId = $employee->id;
         $this->modalMode = $mode === 'edit' ? 'edit' : 'view';
@@ -59,6 +60,7 @@ class EmployeeList extends Component
         $this->cnicNumber = $employee->cnic_number ?? '';
         $this->email = $employee->email ?? '';
         $this->androidId = $employee->android_id ?? '';
+        $this->shiftId = $employee->shift_id;
         $this->status = $employee->status ?? 'active';
         $this->showEmployeeModal = true;
     }
@@ -84,6 +86,7 @@ class EmployeeList extends Component
             'phoneNumber' => ['required', 'string', 'max:25'],
             'cnicNumber' => ['required', 'string', Rule::unique('employees', 'cnic_number')->where('company_id', auth()->user()->company_id)->ignore($this->selectedEmployeeId)],
             'androidId' => ['nullable', 'string', 'max:64'],
+            'shiftId' => ['nullable', 'exists:shifts,id'],
         ]);
 
         $designationId = null;
@@ -106,6 +109,7 @@ class EmployeeList extends Component
             'cnic_number' => $this->cnicNumber,
             'email' => $this->email,
             'android_id' => !empty($this->androidId) ? trim($this->androidId) : null,
+            'shift_id' => $this->shiftId,
             'status' => $this->status,
         ]);
 
@@ -176,13 +180,14 @@ class EmployeeList extends Component
         $this->cnicNumber = '';
         $this->email = '';
         $this->androidId = '';
+        $this->shiftId = null;
         $this->status = 'active';
     }
 
     public function render()
     {
         $employees = Employee::query()
-            ->with(['department', 'designation', 'user'])
+            ->with(['department', 'designation', 'shift', 'user'])
             ->when($this->search, function ($q) {
                 $q->where(function ($query) {
                     $query->where('full_name', 'like', '%' . $this->search . '%')
@@ -199,6 +204,7 @@ class EmployeeList extends Component
             'employees' => $employees,
             'departments' => Department::orderBy('name')->get(),
             'designations' => Designation::orderBy('title')->get(),
+            'shifts' => \App\Models\Shift::orderBy('name')->get(),
             'totalEmployees' => Employee::count(),
             'activeEmployees' => Employee::where('status', 'active')->count(),
             'totalMonthlyPayroll' => Employee::where('status', 'active')->sum('monthly_salary'),

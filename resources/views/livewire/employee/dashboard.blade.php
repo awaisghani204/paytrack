@@ -63,18 +63,35 @@
                                     $barColor = 'bg-gray-200'; 
                                 }
 
-                                $tooltip = $day['date']->format('M j') . ' - ' . ($day['status'] ? ucfirst(str_replace('_', ' ', $day['status'])) : ($day['isWeekend'] ? 'Weekend' : 'No data'));
+                                $statusText = $day['status'] ? ucfirst(str_replace('_', ' ', $day['status'])) : ($day['isWeekend'] ? 'Weekend' : 'No data');
+                                if (!empty($day['missing_checkout'])) {
+                                    $barColor = 'bg-amber-500/90';
+                                }
+
+                                $tooltip = $day['date']->format('M j') . ' — ' . $statusText;
+                                if ($day['status']) {
+                                    $tooltip .= '&#10;Shift: ' . ($day['shift_name'] ?? 'Standard') . ' (' . $day['shift_hours'] . ' hrs target)';
+                                    if (empty($day['missing_checkout'])) {
+                                        $tooltip .= '&#10;Worked: ' . $day['worked_hours'] . ' hrs (' . $day['fill_percentage'] . '% completed)';
+                                    }
+                                }
                                 if ($day['check_in']) {
                                     $tooltip .= '&#10;In: ' . \Carbon\Carbon::parse($day['check_in'])->format('h:i A');
                                     if ($day['check_out']) {
                                         $tooltip .= '&#10;Out: ' . \Carbon\Carbon::parse($day['check_out'])->format('h:i A');
+                                    } else {
+                                        $tooltip .= '&#10;Out: Missing Check-out';
                                     }
                                 }
                             @endphp
                             
                             <div class="flex flex-col items-center flex-1 h-full gap-1 min-w-[16px]">
-                                <div class="w-full rounded-md {{ $barColor }} transition-colors duration-300 flex-1 hover:opacity-80"
-                                     title="{!! $tooltip !!}"></div>
+                                {{-- Bar Track Container --}}
+                                <div class="w-full h-full rounded-md bg-gray-100 flex flex-col justify-end overflow-hidden"
+                                     title="{!! $tooltip !!}">
+                                    <div class="w-full rounded-md {{ $barColor }} transition-all duration-500 hover:opacity-90"
+                                         style="height: {{ $day['fill_percentage'] > 0 ? $day['fill_percentage'] . '%' : ($day['status'] === 'absent' ? '100%' : '0%') }};"></div>
+                                </div>
                                 <div class="flex flex-col items-center text-center leading-tight mt-1 h-8">
                                     <span class="text-xs text-gray-700 font-bold">{{ $day['date']->format('j') }}</span>
                                     <span class="text-[10px] text-gray-400 italic">{{ $day['date']->format('D') }}</span>

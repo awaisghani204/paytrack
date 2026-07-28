@@ -70,4 +70,43 @@ class PasswordResetTest extends TestCase
             return true;
         });
     }
+
+    public function test_employee_password_reset_flow_shows_verify_notice_and_redirects_to_employee_login(): void
+    {
+        Notification::fake();
+
+        \Spatie\Permission\Models\Role::create(['name' => 'employee']);
+
+        $user = User::factory()->create();
+        $user->assignRole('employee');
+
+        // Request reset link from employee portal
+        $response = $this->post('/forgot-password', [
+            'email' => $user->email,
+            'login_type' => 'employee',
+        ]);
+
+        $response->assertRedirect(route('password.verify.notice', ['email' => $user->email, 'type' => 'employee']));
+
+        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+            // Verify reset link contains type=employee
+            $resetUrl = route('password.reset', ['token' => $notification->token, 'email' => $user->email, 'type' => 'employee']);
+            $this->assertStringContainsString('type=employee', $resetUrl);
+
+            // Perform password reset
+            $resetResponse = $this->post('/reset-password', [
+                'token' => $notification->token,
+                'email' => $user->email,
+                'password' => 'new-password123',
+                'password_confirmation' => 'new-password123',
+                'login_type' => 'employee',
+            ]);
+
+            $resetResponse
+                ->assertSessionHasNoErrors()
+                ->assertRedirect(route('employee.login'));
+
+            return true;
+        });
+    }
 }

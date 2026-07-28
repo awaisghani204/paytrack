@@ -67,6 +67,7 @@ Route::middleware(['auth', 'no-cache'])->group(function () {
         Route::get('/company', \App\Livewire\CompanyProfile::class)->name('company');
         Route::get('/departments', \App\Livewire\Settings\DepartmentSettings::class)->name('departments');
         Route::get('/designations', \App\Livewire\Settings\DesignationSettings::class)->name('designations');
+        Route::get('/shifts', \App\Livewire\Settings\ShiftSettings::class)->name('shifts');
         Route::get('/salary-components', \App\Livewire\Settings\SalaryComponentSettings::class)->name('salary-components');
     });
 

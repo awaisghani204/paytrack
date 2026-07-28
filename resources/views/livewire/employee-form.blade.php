@@ -192,8 +192,8 @@
                         @enderror
                     </div>
 
-                    <!-- ROW 5: Wi-Fi / Device ID -->
-                    <div class="col-span-full">
+                    <!-- ROW 5: Wi-Fi / Device ID & Shift -->
+                    <div>
                         <label for="androidId" class="mb-1.5 block text-sm font-medium text-gray-700">
                             Android ID (Automated Wi-Fi Attendance)
                         </label>
@@ -204,9 +204,28 @@
                             placeholder="e.g. 9774d56d682e549c" 
                             aria-describedby="{{ $errors->has('androidId') ? 'androidId-error' : '' }}" 
                         />
-                        <p class="mt-1 text-xs text-gray-500">Optional. The unique 64-bit Android ID of the employee's phone for automatic check-in when connected to office Wi-Fi.</p>
+                        <p class="mt-1 text-xs text-gray-500">Optional. 64-bit Android ID for auto Wi-Fi check-in.</p>
                         @error('androidId')
                             <p id="androidId-error" class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="shiftId" class="mb-1.5 block text-sm font-medium text-gray-700">Employee Shift</label>
+                        <div class="relative">
+                            <select wire:model.blur="shiftId" id="shiftId" aria-describedby="{{ $errors->has('shiftId') ? 'shiftId-error' : '' }}" class="w-full appearance-none rounded-md border bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20 {{ $errors->has('shiftId') ? 'border-red-400' : 'border-gray-300' }}">
+                                <option value="">Select Shift (Default: 8 hrs)</option>
+                                @foreach($shifts as $shift)
+                                    <option value="{{ $shift->id }}">{{ $shift->name }} ({{ $shift->formatted_timing }})</option>
+                                @endforeach
+                            </select>
+                            <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                            </svg>
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500">Assigned work shift for attendance targets.</p>
+                        @error('shiftId')
+                            <p id="shiftId-error" class="mt-1 text-xs text-red-600">{{ $message }}</p>
                         @enderror
                     </div>
                 </div>

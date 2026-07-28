@@ -24,6 +24,7 @@ class Employee extends Model
         'cnic_number',
         'department_id',
         'designation_id',
+        'shift_id',
         'monthly_salary',
         'join_date',
         'status',
@@ -46,6 +47,11 @@ class Employee extends Model
     public function designation(): BelongsTo
     {
         return $this->belongsTo(Designation::class);
+    }
+
+    public function shift(): BelongsTo
+    {
+        return $this->belongsTo(Shift::class);
     }
 
     public function leaveRequests(): HasMany

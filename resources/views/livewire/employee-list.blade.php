@@ -290,6 +290,12 @@
                                 <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Android ID (Wi-Fi Check-In)</p>
                                 <p class="mt-2 text-sm font-semibold text-gray-900 font-mono text-indigo-600">{{ $androidId ?: '—' }}</p>
                             </div>
+                            <div class="rounded-2xl border border-gray-100 bg-gray-50/70 p-5">
+                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Work Shift</p>
+                                <p class="mt-2 text-sm font-semibold text-gray-900">
+                                    {{ $shifts->firstWhere('id', $shiftId)?->name ?? 'Standard (8 hrs)' }}
+                                </p>
+                            </div>
                         </div>
                     @else
                         <form wire:submit.prevent="saveEmployee" class="space-y-6">
@@ -343,11 +349,23 @@
                                     <x-ui.input id="edit-cnic" wire:model.blur="cnicNumber" name="cnicNumber" />
                                     @error('cnicNumber') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                                 </div>
-                                <div class="col-span-full">
-                                    <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-android-id">Android ID (Automated Wi-Fi Check-In)</label>
+                                <div>
+                                    <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-android-id">Android ID (Automated Wi-Fi)</label>
                                     <x-ui.input id="edit-android-id" wire:model.blur="androidId" name="androidId" placeholder="e.g. 9774d56d682e549c" />
-                                    <p class="mt-1 text-xs text-gray-500">Unique 64-bit Android ID for auto Wi-Fi attendance check-in.</p>
                                     @error('androidId') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-shift">Employee Shift</label>
+                                    <div class="relative">
+                                        <select id="edit-shift" wire:model.blur="shiftId" class="w-full appearance-none rounded-full border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 shadow-sm focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20">
+                                            <option value="">Select Shift (Default: 8 hrs)</option>
+                                            @foreach($shifts as $shift)
+                                                <option value="{{ $shift->id }}">{{ $shift->name }} ({{ $shift->formatted_timing }})</option>
+                                            @endforeach
+                                        </select>
+                                        <svg class="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+                                    </div>
+                                    @error('shiftId') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                                 </div>
                             </div>
 

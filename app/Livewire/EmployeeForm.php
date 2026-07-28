@@ -25,6 +25,7 @@ class EmployeeForm extends Component
     public string $phoneNumber = '';
     public string $cnicNumber = '';
     public string $androidId = '';
+    public ?int $shiftId = null;
     public ?string $profilePhotoCropped = null;
     public $profilePhoto = null;
     public bool $isSaving = false;
@@ -59,6 +60,7 @@ class EmployeeForm extends Component
             'phoneNumber' => 'required|regex:/^03\d{2}-?\d{7}$/',
             'cnicNumber' => 'required|regex:/^\d{5}-\d{7}-\d{1}$/|unique:employees,cnic_number',
             'androidId' => 'nullable|string|max:64',
+            'shiftId' => 'nullable|exists:shifts,id',
             'profilePhoto' => 'nullable|image|max:3072',
             'profilePhotoCropped' => 'nullable|string',
             'componentAmounts.*' => 'nullable|numeric|min:0',
@@ -126,6 +128,7 @@ class EmployeeForm extends Component
                 'phone_number' => $validated['phoneNumber'],
                 'cnic_number' => $validated['cnicNumber'],
                 'android_id' => !empty($validated['androidId']) ? trim($validated['androidId']) : null,
+                'shift_id' => $validated['shiftId'] ?? null,
                 'status' => 'active',
             ]);
             
@@ -175,6 +178,7 @@ class EmployeeForm extends Component
     {
         return view('livewire.employee-form', [
             'departments' => Department::orderBy('name')->get(),
+            'shifts' => \App\Models\Shift::orderBy('name')->get(),
             'salaryComponents' => \App\Models\SalaryComponent::where('type', 'earning')->orderBy('name')->get(),
         ]);
     }
