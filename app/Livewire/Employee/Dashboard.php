@@ -128,10 +128,18 @@ class Dashboard extends Component
                 'id' => $emp->id,
                 'score' => $score['total_score'],
             ];
-        })->sortByDesc('score')->values();
+        })
+        ->filter(fn($item) => $item['score'] > 0)
+        ->sortByDesc('score')
+        ->values();
 
-        $rankIndex = $rankedEmployees->search(fn($item) => $item['id'] === $employee->id);
-        $rankPosition = $rankIndex !== false ? $rankIndex + 1 : 1;
+        if ($performanceData['total_score'] > 0) {
+            $rankIndex = $rankedEmployees->search(fn($item) => $item['id'] === $employee->id);
+            $rankPosition = $rankIndex !== false ? $rankIndex + 1 : null;
+        } else {
+            $rankPosition = null;
+        }
+
         $totalRankedCount = $rankedEmployees->count();
         $isEmployeeOfTheMonth = ($rankPosition === 1 && $performanceData['total_score'] > 0);
 

@@ -191,6 +191,24 @@
                             <p id="cnicNumber-error" class="mt-1 text-xs text-red-600">{{ $message }}</p>
                         @enderror
                     </div>
+
+                    <!-- ROW 5: Wi-Fi / Device ID -->
+                    <div class="col-span-full">
+                        <label for="androidId" class="mb-1.5 block text-sm font-medium text-gray-700">
+                            Android ID (Automated Wi-Fi Attendance)
+                        </label>
+                        <x-ui.input 
+                            wire:model.blur="androidId" 
+                            id="androidId" 
+                            name="androidId" 
+                            placeholder="e.g. 9774d56d682e549c" 
+                            aria-describedby="{{ $errors->has('androidId') ? 'androidId-error' : '' }}" 
+                        />
+                        <p class="mt-1 text-xs text-gray-500">Optional. The unique 64-bit Android ID of the employee's phone for automatic check-in when connected to office Wi-Fi.</p>
+                        @error('androidId')
+                            <p id="androidId-error" class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
 
                 <!-- SALARY STRUCTURE SECTION -->

@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'wifi' => [
+        'router_secret' => env('WIFI_ROUTER_SECRET', 'company_wifi_secret_key_2026'),
+    ],
+
 ];

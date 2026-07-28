@@ -122,10 +122,15 @@
                             <div class="w-16 h-16 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-3xl shadow-md border-2 border-amber-300">
                                 🏆
                             </div>
-                        @else
+                        @elseif($rankPosition)
                             <div class="w-16 h-16 rounded-2xl bg-navy text-white flex flex-col items-center justify-center shadow-md">
                                 <span class="text-xs font-semibold text-gray-300 uppercase">Rank</span>
                                 <span class="text-xl font-black">#{{ $rankPosition }}</span>
+                            </div>
+                        @else
+                            <div class="w-16 h-16 rounded-2xl bg-gray-200 text-gray-600 flex flex-col items-center justify-center shadow-xs border border-gray-300">
+                                <span class="text-[10px] font-bold text-gray-400 uppercase">Rank</span>
+                                <span class="text-lg font-bold text-gray-500">—</span>
                             </div>
                         @endif
                     </div>
@@ -137,9 +142,13 @@
                                 <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500 text-white shadow-xs">
                                     🏆 Employee of the Month
                                 </span>
-                            @else
+                            @elseif($rankPosition)
                                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-900">
                                     Ranked #{{ $rankPosition }} of {{ $totalRankedCount }} Employees
+                                </span>
+                            @else
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-600 border border-gray-200">
+                                    Unranked (No activity yet)
                                 </span>
                             @endif
                         </div>

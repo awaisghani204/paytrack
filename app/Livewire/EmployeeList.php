@@ -34,6 +34,7 @@ class EmployeeList extends Component
     public string $phoneNumber = '';
     public string $cnicNumber = '';
     public string $email = '';
+    public string $androidId = '';
     public string $status = 'active';
     protected $paginationTheme = 'tailwind';
 
@@ -57,6 +58,7 @@ class EmployeeList extends Component
         $this->phoneNumber = $employee->phone_number ?? '';
         $this->cnicNumber = $employee->cnic_number ?? '';
         $this->email = $employee->email ?? '';
+        $this->androidId = $employee->android_id ?? '';
         $this->status = $employee->status ?? 'active';
         $this->showEmployeeModal = true;
     }
@@ -81,6 +83,7 @@ class EmployeeList extends Component
             'monthlySalary' => ['required', 'numeric', 'min:1'],
             'phoneNumber' => ['required', 'string', 'max:25'],
             'cnicNumber' => ['required', 'string', Rule::unique('employees', 'cnic_number')->where('company_id', auth()->user()->company_id)->ignore($this->selectedEmployeeId)],
+            'androidId' => ['nullable', 'string', 'max:64'],
         ]);
 
         $designationId = null;
@@ -102,6 +105,7 @@ class EmployeeList extends Component
             'phone_number' => $this->phoneNumber,
             'cnic_number' => $this->cnicNumber,
             'email' => $this->email,
+            'android_id' => !empty($this->androidId) ? trim($this->androidId) : null,
             'status' => $this->status,
         ]);
 
@@ -171,6 +175,7 @@ class EmployeeList extends Component
         $this->phoneNumber = '';
         $this->cnicNumber = '';
         $this->email = '';
+        $this->androidId = '';
         $this->status = 'active';
     }
 

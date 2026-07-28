@@ -282,9 +282,13 @@
                                 <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Phone Number</p>
                                 <p class="mt-2 text-sm font-semibold text-gray-900">{{ $phoneNumber ?: '—' }}</p>
                             </div>
-                            <div class="rounded-2xl border border-gray-100 bg-gray-50/70 p-5 xl:col-span-2">
+                            <div class="rounded-2xl border border-gray-100 bg-gray-50/70 p-5">
                                 <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">CNIC Number</p>
                                 <p class="mt-2 text-sm font-semibold text-gray-900">{{ $cnicNumber ?: '—' }}</p>
+                            </div>
+                            <div class="rounded-2xl border border-gray-100 bg-gray-50/70 p-5">
+                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Android ID (Wi-Fi Check-In)</p>
+                                <p class="mt-2 text-sm font-semibold text-gray-900 font-mono text-indigo-600">{{ $androidId ?: '—' }}</p>
                             </div>
                         </div>
                     @else
@@ -338,6 +342,12 @@
                                     <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-cnic">CNIC Number</label>
                                     <x-ui.input id="edit-cnic" wire:model.blur="cnicNumber" name="cnicNumber" />
                                     @error('cnicNumber') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                                </div>
+                                <div class="col-span-full">
+                                    <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-android-id">Android ID (Automated Wi-Fi Check-In)</label>
+                                    <x-ui.input id="edit-android-id" wire:model.blur="androidId" name="androidId" placeholder="e.g. 9774d56d682e549c" />
+                                    <p class="mt-1 text-xs text-gray-500">Unique 64-bit Android ID for auto Wi-Fi attendance check-in.</p>
+                                    @error('androidId') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                                 </div>
                             </div>
 

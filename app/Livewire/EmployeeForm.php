@@ -24,6 +24,7 @@ class EmployeeForm extends Component
     public string $monthlySalary = '';
     public string $phoneNumber = '';
     public string $cnicNumber = '';
+    public string $androidId = '';
     public ?string $profilePhotoCropped = null;
     public $profilePhoto = null;
     public bool $isSaving = false;
@@ -57,6 +58,7 @@ class EmployeeForm extends Component
             'monthlySalary' => 'required|numeric|min:1',
             'phoneNumber' => 'required|regex:/^03\d{2}-?\d{7}$/',
             'cnicNumber' => 'required|regex:/^\d{5}-\d{7}-\d{1}$/|unique:employees,cnic_number',
+            'androidId' => 'nullable|string|max:64',
             'profilePhoto' => 'nullable|image|max:3072',
             'profilePhotoCropped' => 'nullable|string',
             'componentAmounts.*' => 'nullable|numeric|min:0',
@@ -123,6 +125,7 @@ class EmployeeForm extends Component
                 'monthly_salary' => $validated['monthlySalary'],
                 'phone_number' => $validated['phoneNumber'],
                 'cnic_number' => $validated['cnicNumber'],
+                'android_id' => !empty($validated['androidId']) ? trim($validated['androidId']) : null,
                 'status' => 'active',
             ]);
             

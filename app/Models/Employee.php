@@ -17,6 +17,8 @@ class Employee extends Model
         'employee_code',
         'full_name',
         'email',
+        'android_id',
+        'mac_address',
         'profile_photo_path',
         'phone_number',
         'cnic_number',
