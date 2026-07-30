@@ -14,7 +14,7 @@
                 </svg>
             </div>
             <h1 class="text-xl font-bold text-gray-900">
-                {{ isset($isEmployee) && $isEmployee ? 'Employee Password Reset' : 'Reset Your Password' }}
+                Reset Your Password
             </h1>
             <p class="mt-2 text-sm text-gray-500 leading-relaxed">
                 Enter your email address and we'll send you a link to verify your email and reset your password.
@@ -32,8 +32,6 @@
         <form method="POST" action="{{ route('password.email') }}" class="mt-6 space-y-5"
               x-data="{ submitting: false }" @submit="submitting = true">
             @csrf
-
-            <input type="hidden" name="login_type" value="{{ isset($isEmployee) && $isEmployee ? 'employee' : 'hr' }}">
 
             {{-- Email --}}
             <div>
@@ -70,12 +68,12 @@
 
         {{-- Back to Login Link --}}
         <div class="mt-6 text-center border-t border-gray-100 pt-4">
-            <a href="{{ isset($isEmployee) && $isEmployee ? route('employee.login') : route('login') }}"
+            <a href="{{ route('login') }}"
                class="inline-flex items-center gap-1.5 text-sm font-medium text-navy hover:underline">
                 <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
                 </svg>
-                Back to {{ isset($isEmployee) && $isEmployee ? 'Employee Login' : 'HR Login' }}
+                Back to Login
             </a>
         </div>
     </div>

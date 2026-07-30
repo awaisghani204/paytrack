@@ -111,15 +111,17 @@ class WifiAttendanceController extends Controller
             $isAlreadyCheckedIn = !empty($attendance->check_in_time);
 
             if (!$isAlreadyCheckedIn) {
-                // Determine status (Late if check in is after 09:30 AM)
-                $cutoffTime = Carbon::createFromTimeString('09:30:00');
+                // Determine status based on assigned employee shift start time (default 09:00:00 if no shift)
+                $employee->loadMissing('shift');
+                $shiftStartTime = $employee->shift?->start_time ?? '09:00:00';
+                $cutoffTime = Carbon::createFromTimeString($shiftStartTime);
                 $attendanceStatus = $now->greaterThan($cutoffTime) ? 'late' : 'present';
 
                 $attendance->check_in_time = $now->toTimeString();
                 $attendance->check_in_device_id = $cleanDeviceId;
                 $attendance->check_in_mac = $this->normalizeMacAddress($cleanDeviceId);
                 $attendance->verification_method = 'android_id';
-                $attendance->status = $attendance->status ?? $attendanceStatus;
+                $attendance->status = $attendanceStatus;
                 $attendance->save();
 
                 Log::info("Attendance Webhook: Check-In recorded for Employee ID {$employee->id} ({$employee->full_name}) via Android ID {$cleanDeviceId}");

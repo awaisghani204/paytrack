@@ -21,7 +21,16 @@ memory_limit = 256M
 Create database and user in cPanel MySQL Databases panel.
 Update `.env` with production credentials.
 
-### 5. After uploading files to server, run via SSH or cPanel Terminal:
+### 5. Compile assets and deployment commands:
+Run locally (or on server via SSH):
+```bash
+npm run build
+```
+*(Note: `public/build` is in `.gitignore`. If deploying without SSH node/npm, build locally and upload the `public/build` directory to server's `public/`).*
+
+Ensure `public/hot` file is NOT present on production server.
+
+After uploading files to server, run via SSH or cPanel Terminal:
 ```bash
 composer install --optimize-autoloader --no-dev
 php artisan migrate --force

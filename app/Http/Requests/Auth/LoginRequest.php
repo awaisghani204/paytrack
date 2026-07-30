@@ -43,12 +43,32 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         $users = \App\Models\User::where('email', $this->email)->get();
-        $authenticatedUser = null;
+        $matchingUsers = [];
 
         foreach ($users as $user) {
             if (\Illuminate\Support\Facades\Hash::check($this->password, $user->password)) {
-                $authenticatedUser = $user;
-                break;
+                $matchingUsers[] = $user;
+            }
+        }
+
+        $authenticatedUser = null;
+
+        if (count($matchingUsers) === 1) {
+            $authenticatedUser = $matchingUsers[0];
+        } elseif (count($matchingUsers) > 1) {
+            // If the user has accounts in multiple companies with the same password,
+            // check if a specific company ID was selected
+            $companyId = $this->input('company_id');
+            if ($companyId) {
+                foreach ($matchingUsers as $u) {
+                    if ($u->company_id == $companyId) {
+                        $authenticatedUser = $u;
+                        break;
+                    }
+                }
+            } else {
+                // Default to the first account (or active company)
+                $authenticatedUser = $matchingUsers[0];
             }
         }
 

@@ -8,12 +8,24 @@
                 <x-ui.badge color="green">Active: {{ $activeEmployees }}</x-ui.badge>
             </div>
         </div>
-        <a wire:navigate href="{{ route('employees.create') }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z" />
-            </svg>
-            Add Employee
-        </a>
+        <div class="flex items-center gap-3">
+            <button type="button"
+                    wire:click="exportCsv"
+                    wire:loading.attr="disabled"
+                    class="inline-flex items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:border-navy hover:text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy">
+                <svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                <span wire:loading.remove wire:target="exportCsv">Export CSV</span>
+                <span wire:loading wire:target="exportCsv">Exporting…</span>
+            </button>
+            <a wire:navigate href="{{ route('employees.create') }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z" />
+                </svg>
+                Add Employee
+            </a>
+        </div>
     </div>
 
     <!-- 2. EMPLOYEE TABLE CARD -->
@@ -268,7 +280,7 @@
                             </div>
                             <div class="rounded-2xl border border-gray-100 bg-gray-50/70 p-5">
                                 <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Designation</p>
-                                <p class="mt-2 text-sm font-semibold text-gray-900">{{ $designationTitle ?: '—' }}</p>
+                                <p class="mt-2 text-sm font-semibold text-gray-900">{{ $designations->firstWhere('id', $designationId)?->title ?: '—' }}</p>
                             </div>
                             <div class="rounded-2xl border border-gray-100 bg-gray-50/70 p-5">
                                 <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Join Date</p>
@@ -297,6 +309,25 @@
                                 </p>
                             </div>
                         </div>
+
+                        @if($salaryComponents && $salaryComponents->isNotEmpty())
+                            <div class="mt-6 border-t border-gray-100 pt-5">
+                                <h4 class="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-3">Salary Structure & Allowances</h4>
+                                <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                                    @foreach($salaryComponents as $sc)
+                                        @php
+                                            $amt = (float) ($componentAmounts[$sc->id] ?? 0);
+                                        @endphp
+                                        <div class="rounded-2xl border border-gray-100 bg-gray-50/70 p-4">
+                                            <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">{{ $sc->name }}</p>
+                                            <p class="mt-1 text-sm font-semibold text-gray-900">
+                                                {{ $amt > 0 ? 'Rs. ' . number_format($amt, 0) : '—' }}
+                                            </p>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
                     @else
                         <form wire:submit.prevent="saveEmployee" class="space-y-6">
                             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -311,9 +342,14 @@
                                     @error('employeeCode') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
+                                    <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-email">Email Address</label>
+                                    <x-ui.input id="edit-email" wire:model.blur="email" name="email" type="email" />
+                                    @error('email') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
                                     <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-department">Department</label>
                                     <div class="relative">
-                                        <select id="edit-department" wire:model.blur="departmentId" class="w-full appearance-none rounded-full border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 shadow-sm focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20">
+                                        <select id="edit-department" wire:model.blur="departmentId" class="w-full appearance-none rounded-full border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 shadow-sm focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20 [background-image:none]">
                                             <option value="">Select Department</option>
                                             @foreach($departments as $department)
                                                 <option value="{{ $department->id }}">{{ $department->name }}</option>
@@ -325,9 +361,16 @@
                                 </div>
                                 <div>
                                     <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-designation">Designation</label>
-                                    <x-ui.input id="edit-designation" wire:model.blur="designationTitle" name="designationTitle" placeholder="e.g. Senior Developer" />
-                                    <p class="mt-1 text-xs text-gray-500">Type the title HR wants to assign.</p>
-                                    @error('designationTitle') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                                    <div class="relative">
+                                        <select id="edit-designation" wire:model.blur="designationId" class="w-full appearance-none rounded-full border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 shadow-sm focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20 [background-image:none]">
+                                            <option value="">Select Designation</option>
+                                            @foreach($designations as $designation)
+                                                <option value="{{ $designation->id }}">{{ $designation->title }}</option>
+                                            @endforeach
+                                        </select>
+                                        <svg class="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+                                    </div>
+                                    @error('designationId') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
                                     <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-join-date">Join Date</label>
@@ -357,7 +400,7 @@
                                 <div>
                                     <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-shift">Employee Shift</label>
                                     <div class="relative">
-                                        <select id="edit-shift" wire:model.blur="shiftId" class="w-full appearance-none rounded-full border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 shadow-sm focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20">
+                                        <select id="edit-shift" wire:model.blur="shiftId" class="w-full appearance-none rounded-full border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 shadow-sm focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20 [background-image:none]">
                                             <option value="">Select Shift (Default: 8 hrs)</option>
                                             @foreach($shifts as $shift)
                                                 <option value="{{ $shift->id }}">{{ $shift->name }} ({{ $shift->formatted_timing }})</option>
@@ -369,9 +412,48 @@
                                 </div>
                             </div>
 
-                            <div class="flex items-center justify-end gap-3 border-t border-gray-100 pt-5">
-                                <button type="button" wire:click="closeEmployeeModal" class="rounded-full border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:border-navy hover:text-navy">Cancel</button>
-                                <button type="submit" class="rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-navy-dark">Update Changes</button>
+                            @if($salaryComponents && $salaryComponents->isNotEmpty())
+                                <div class="pt-5 mt-4 border-t border-gray-100">
+                                    <h4 class="text-sm font-semibold text-navy mb-1">Salary Structure (Monthly Allowances)</h4>
+                                    <p class="text-xs text-gray-500 mb-4">Set or update monthly allowance amounts (leave 0 if not applicable).</p>
+                                    
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        @foreach($salaryComponents as $sc)
+                                            <div>
+                                                <label class="mb-1.5 block text-sm font-semibold text-gray-700" for="edit-comp-{{ $sc->id }}">{{ $sc->name }} (PKR)</label>
+                                                <div class="relative">
+                                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">Rs.</span>
+                                                    <x-ui.input 
+                                                        id="edit-comp-{{ $sc->id }}"
+                                                        wire:model.blur="componentAmounts.{{ $sc->id }}"
+                                                        type="text"
+                                                        inputmode="numeric"
+                                                        placeholder="0"
+                                                        class="pl-10"
+                                                        x-data
+                                                        x-on:input="$el.value = $el.value.replace(/\D/g, '')"
+                                                    />
+                                                </div>
+                                                @error('componentAmounts.'.$sc->id)
+                                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                                @enderror
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            <div class="flex items-center justify-between border-t border-gray-100 pt-5">
+                                <button type="button" 
+                                        wire:click="deleteEmployee" 
+                                        wire:confirm="Are you sure you want to delete this employee? This action cannot be undone." 
+                                        class="rounded-full border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-semibold text-red-600 shadow-sm transition-colors hover:bg-red-100 hover:text-red-700">
+                                    Delete Employee
+                                </button>
+                                <div class="flex items-center gap-3">
+                                    <button type="button" wire:click="closeEmployeeModal" class="rounded-full border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:border-navy hover:text-navy">Cancel</button>
+                                    <button type="submit" class="rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-navy-dark">Update Changes</button>
+                                </div>
                             </div>
                         </form>
                     @endif

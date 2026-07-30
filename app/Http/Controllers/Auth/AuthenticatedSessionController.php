@@ -13,9 +13,7 @@ class AuthenticatedSessionController extends Controller
 {
     public function create(Request $request): View
     {
-        return view('auth.login', [
-            'isEmployee' => $request->routeIs('employee.login')
-        ]);
+        return view('auth.login');
     }
 
     /**
@@ -25,28 +23,11 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
-        $user = $request->user();
-        $loginType = $request->input('login_type');
-
-        // Prevent cross-portal logins
-        if ($loginType === 'employee' && !$user->hasRole('employee')) {
-            Auth::guard('web')->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-            return back()->withErrors(['email' => 'This portal is for employees only. Please use the HR login portal.'])->onlyInput('email');
-        }
-
-        if ($loginType === 'hr' && $user->hasRole('employee')) {
-            Auth::guard('web')->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-            return back()->withErrors(['email' => 'This portal is for HR/Admins only. Please use the Employee login portal.'])->onlyInput('email');
-        }
-
         $request->session()->regenerate();
 
         $intendedUrl = session()->get('url.intended');
 
+        // Automatically redirect to proper dashboard based on User Role & Permissions
         if ($request->user()->hasRole('employee')) {
             if ($intendedUrl && str_contains($intendedUrl, '/my')) {
                 return redirect()->intended(route('employee.dashboard', absolute: false));
@@ -64,15 +45,12 @@ class AuthenticatedSessionController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
-        $user = $request->user();
-        $isEmployee = $user && ($user->hasRole('employee') || $user->employee !== null);
-
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
 
-        return redirect($isEmployee ? route('employee.login') : '/');
+        return redirect()->route('login');
     }
 }

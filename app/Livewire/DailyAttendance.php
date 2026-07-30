@@ -84,6 +84,7 @@ class DailyAttendance extends Component
             return;
         }
 
+        $employee = Employee::with('shift')->find($this->editingEmployeeId);
         $status = $this->editingStatus;
         $checkInTime = in_array($status, ['present', 'late'], true)
             ? ($this->editingCheckInTime ?: now()->format('H:i'))
@@ -91,6 +92,19 @@ class DailyAttendance extends Component
         $checkOutTime = in_array($status, ['present', 'late'], true)
             ? $this->editingCheckOutTime
             : null;
+
+        // Auto-calculate late vs present based on employee shift if check-in time is set
+        if (in_array($status, ['present', 'late'], true) && $checkInTime && $employee) {
+            $shiftStartTime = $employee->shift?->start_time ?? '09:00:00';
+            $inTime = Carbon::createFromTimeString($checkInTime);
+            $shiftStart = Carbon::createFromTimeString($shiftStartTime);
+
+            if ($inTime->greaterThan($shiftStart)) {
+                $status = 'late';
+            } else {
+                $status = 'present';
+            }
+        }
 
         DB::transaction(function () use ($status, $checkInTime, $checkOutTime) {
             Attendance::updateOrCreate(

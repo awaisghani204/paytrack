@@ -1,4 +1,4 @@
-<x-guest-layout :is-employee="$isEmployee ?? false">
+<x-guest-layout>
     {{-- 1. Logo --}}
     <div class="mb-8 flex justify-center">
         <x-logo />
@@ -10,10 +10,10 @@
         {{-- Header --}}
         <div class="text-center">
             <h1 class="text-xl font-bold text-gray-900">
-                {{ isset($isEmployee) && $isEmployee ? 'Employee Portal' : 'HR Portal Login' }}
+                PayTrack Portal Login
             </h1>
             <p class="mt-1 text-sm text-gray-500">
-                {{ isset($isEmployee) && $isEmployee ? 'Sign in to your employee account' : 'Sign in to your HR & Management account' }}
+                Sign in with your email and password to access your dashboard
             </p>
         </div>
 
@@ -21,8 +21,6 @@
         <form method="POST" action="{{ route('login') }}" class="mt-6 space-y-5"
               x-data="{ submitting: false }" @submit="submitting = true">
             @csrf
-            
-            <input type="hidden" name="login_type" value="{{ isset($isEmployee) && $isEmployee ? 'employee' : 'hr' }}">
 
             {{-- Session Status (e.g. password reset confirmation) --}}
             @if (session('status'))

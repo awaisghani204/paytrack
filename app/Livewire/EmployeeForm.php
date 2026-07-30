@@ -19,7 +19,7 @@ class EmployeeForm extends Component
     public string $email = '';
     public string $employeeId = '';
     public ?int $departmentId = null;
-    public ?string $designationTitle = null;
+    public ?int $designationId = null;
     public string $joinDate = '';
     public string $monthlySalary = '';
     public string $phoneNumber = '';
@@ -54,7 +54,7 @@ class EmployeeForm extends Component
                 'regex:/^EMP-\d{4}-\d{3}$/'
             ],
             'departmentId' => 'required|exists:departments,id',
-            'designationTitle' => 'nullable|string|max:255',
+            'designationId' => 'nullable|exists:designations,id',
             'joinDate' => 'required|date|before_or_equal:today',
             'monthlySalary' => 'required|numeric|min:1',
             'phoneNumber' => 'required|regex:/^03\d{2}-?\d{7}$/',
@@ -97,18 +97,7 @@ class EmployeeForm extends Component
 
         try {
             $validated = $this->validate();
-
-            $designationId = null;
-            $designationTitle = trim((string) ($validated['designationTitle'] ?? ''));
             $profilePhotoPath = null;
-
-            if ($designationTitle !== '') {
-                $designation = Designation::firstOrCreate([
-                    'title' => $designationTitle,
-                ]);
-
-                $designationId = $designation->id;
-            }
 
             if ($this->profilePhotoCropped) {
                 $profilePhotoPath = $this->storeCroppedImage($this->profilePhotoCropped, 'employees/photos');
@@ -122,7 +111,7 @@ class EmployeeForm extends Component
                 'email' => $validated['email'],
                 'profile_photo_path' => $profilePhotoPath,
                 'department_id' => $validated['departmentId'],
-                'designation_id' => $designationId,
+                'designation_id' => $validated['designationId'] ?? null,
                 'join_date' => $validated['joinDate'],
                 'monthly_salary' => $validated['monthlySalary'],
                 'phone_number' => $validated['phoneNumber'],
@@ -178,6 +167,7 @@ class EmployeeForm extends Component
     {
         return view('livewire.employee-form', [
             'departments' => Department::orderBy('name')->get(),
+            'designations' => Designation::orderBy('title')->get(),
             'shifts' => \App\Models\Shift::orderBy('name')->get(),
             'salaryComponents' => \App\Models\SalaryComponent::where('type', 'earning')->orderBy('name')->get(),
         ]);
