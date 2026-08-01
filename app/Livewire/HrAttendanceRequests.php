@@ -20,22 +20,20 @@ class HrAttendanceRequests extends Component
     public function approve($id)
     {
         $request = AttendanceRequest::findOrFail($id);
-        $request->update([
-            'status' => 'approved',
-            'reviewed_by' => auth()->id(),
-            'reviewed_at' => now(),
-        ]);
+        
+        // Approve request and automatically update employee's attendance record
+        $request->approveRequest(auth()->id());
 
         if ($request->employee->user) {
             NotificationService::notify(
                 $request->employee->user,
                 'attendance_request_approved',
                 'Attendance Request Approved',
-                "Your attendance request for {$request->date->format('M j')} was approved.",
+                "Your attendance request for {$request->date->format('M j')} was approved and your attendance record has been updated.",
                 route('employee.attendance')
             );
         }
-        session()->flash('success', 'Request approved.');
+        session()->flash('success', 'Request approved and attendance record updated successfully.');
     }
 
     public function openRejectModal($id)

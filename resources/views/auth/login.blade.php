@@ -137,7 +137,7 @@
     <div class="mt-6 text-center">
         <p class="text-sm text-gray-600">
             Don't have an account?
-            <a href="mailto:sales@paytrack.com" class="font-medium text-navy hover:underline">Contact Sales</a>
+            <a href="mailto:info@devstic.com" class="font-medium text-navy hover:underline">Contact Sales</a>
         </p>
         <p class="mt-2 text-xs text-gray-400">
             <a href="#" class="hover:text-gray-500">Privacy Policy</a>

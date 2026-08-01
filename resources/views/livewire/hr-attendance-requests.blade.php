@@ -36,7 +36,7 @@
                             <tr>
                                 <th class="px-6 py-4 font-semibold">Employee</th>
                                 <th class="px-6 py-4 font-semibold">Date of Concern</th>
-                                <th class="px-6 py-4 font-semibold">Type</th>
+                                <th class="px-6 py-4 font-semibold">Request Type & Times</th>
                                 <th class="px-6 py-4 font-semibold">Reason</th>
                                 <th class="px-6 py-4 font-semibold">Status</th>
                                 <th class="px-6 py-4 font-semibold text-right">Actions</th>
@@ -58,16 +58,22 @@
                                         <div class="font-medium text-gray-900">{{ $request->date->format('M j, Y') }}</div>
                                     </td>
                                     <td class="px-6 py-4">
-                                        <span class="text-gray-700 font-medium text-xs">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 text-gray-800 border border-gray-200">
                                             {{ ucwords(str_replace('_', ' ', $request->type)) }}
                                         </span>
+                                        @if($request->requested_check_in || $request->requested_check_out)
+                                            <div class="text-xs text-gray-500 font-mono mt-1">
+                                                @if($request->requested_check_in) In: <strong>{{ $request->requested_check_in }}</strong> @endif
+                                                @if($request->requested_check_out) {{ $request->requested_check_in ? '| ' : '' }}Out: <strong>{{ $request->requested_check_out }}</strong> @endif
+                                            </div>
+                                        @endif
                                     </td>
                                     <td class="px-6 py-4 text-gray-600 whitespace-normal min-w-[250px]">
                                         {{ $request->reason }}
                                     </td>
                                     <td class="px-6 py-4">
                                         @if($request->status === 'approved')
-                                            <x-ui.badge color="green">Approved</x-ui.badge>
+                                            <x-ui.badge color="green">Approved & Synced</x-ui.badge>
                                         @elseif($request->status === 'rejected')
                                             <x-ui.badge color="red">Rejected</x-ui.badge>
                                         @else
@@ -77,7 +83,7 @@
                                     <td class="px-6 py-4 text-right">
                                         @if($request->status === 'pending')
                                             <div class="flex justify-end gap-2">
-                                                <button wire:click="approve({{ $request->id }})" class="text-emerald-600 hover:text-emerald-900 text-sm font-semibold transition-colors bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg">Approve</button>
+                                                <button wire:click="approve({{ $request->id }})" class="text-emerald-600 hover:text-emerald-900 text-sm font-semibold transition-colors bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg">Approve & Sync</button>
                                                 <button wire:click="openRejectModal({{ $request->id }})" class="text-rose-600 hover:text-rose-900 text-sm font-semibold transition-colors bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg">Reject</button>
                                             </div>
                                         @else
@@ -102,32 +108,24 @@
                     </div>
                 @endif
             </div>
+
         </div>
     </div>
 
-    <!-- Reject Request Modal -->
+    <!-- Reject Modal -->
     <x-ui.modal wire:model="showRejectModal" maxWidth="md">
         <div class="px-6 py-5">
-            <h2 class="text-xl font-bold text-gray-900 mb-4">Reject Request</h2>
+            <h2 class="text-lg font-bold text-gray-900 mb-4">Reject Attendance Request</h2>
             
-            <form wire:submit="confirmReject" class="space-y-5">
-                <div x-data="{ chars: 0 }">
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Reason for Rejection (Optional)</label>
-                    <textarea wire:model="rejectReason" x-on:input="chars = $event.target.value.length" rows="3" class="w-full rounded-xl border-gray-200 text-sm focus:ring-portal focus:border-portal shadow-sm resize-none" placeholder="Provide a reason..."></textarea>
-                    <div class="mt-1.5 flex justify-between items-center text-xs">
-                        <span class="text-gray-500">Maximum 300 characters.</span>
-                        <span :class="chars > 300 ? 'text-red-500 font-bold' : 'text-gray-400'" x-text="chars + ' / 300'"></span>
-                    </div>
-                    @error('rejectReason') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
+            <form wire:submit="confirmReject" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Reason for Rejection (Optional)</label>
+                    <textarea wire:model="rejectReason" rows="3" class="w-full rounded-xl border-gray-200 text-sm focus:ring-portal focus:border-portal shadow-sm resize-none" placeholder="State reason for rejecting..."></textarea>
                 </div>
 
-                <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
-                    <x-portal.button type="button" variant="secondary" wire:click="$set('showRejectModal', false)">
-                        Cancel
-                    </x-portal.button>
-                    <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white rounded-lg px-4 py-2 text-sm font-medium transition-colors">
-                        Confirm Rejection
-                    </button>
+                <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
+                    <button type="button" wire:click="$set('showRejectModal', false)" class="px-4 py-2 text-xs font-semibold text-gray-600 hover:text-gray-900">Cancel</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-xs">Confirm Rejection</button>
                 </div>
             </form>
         </div>

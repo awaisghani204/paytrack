@@ -35,6 +35,26 @@ class MyProfile extends Component
         ];
     }
 
+    public function updatedNewProfilePhoto()
+    {
+        $this->validate([
+            'newProfilePhoto' => 'image|max:3072',
+        ], [
+            'newProfilePhoto.image' => 'The uploaded file must be an image (JPG, PNG, WEBP).',
+            'newProfilePhoto.max' => 'The profile photo must not be larger than 3MB.',
+        ]);
+
+        try {
+            $path = $this->newProfilePhoto->store('profile-photos', 'public');
+            $employee = auth()->user()->employee;
+            $employee->update(['profile_photo_path' => $path]);
+
+            session()->flash('success_photo', 'Profile photo updated successfully.');
+        } catch (\Exception $e) {
+            $this->addError('newProfilePhoto', 'Failed to upload profile photo.');
+        }
+    }
+
     public function updateContactInfo()
     {
         $this->validate();
@@ -79,26 +99,27 @@ class MyProfile extends Component
             'newPassword.same' => 'The new password and confirmation do not match.',
         ]);
 
-        if (!Hash::check($this->currentPassword, auth()->user()->password)) {
-            $this->addError('currentPassword', 'Current password is incorrect.');
+        $user = auth()->user();
+
+        if (!Hash::check($this->currentPassword, $user->password)) {
+            $this->addError('currentPassword', 'The provided password does not match your current password.');
             return;
         }
 
-        auth()->user()->update(['password' => Hash::make($this->newPassword)]);
-        
+        $user->update([
+            'password' => Hash::make($this->newPassword),
+        ]);
+
         $this->reset(['currentPassword', 'newPassword', 'newPasswordConfirmation']);
-        session()->flash('success_password', 'Password updated successfully.');
+        session()->flash('success_password', 'Password changed successfully.');
     }
 
     public function render()
     {
-        $employeeUser = auth()->user()->employee;
-        
-        $employee = Employee::with(['department', 'designation', 'salaryComponents.salaryComponent'])
-            ->findOrFail($employeeUser->id);
+        $employee = auth()->user()->employee;
 
         return view('livewire.employee.my-profile', [
-            'employee' => $employee
+            'employee' => $employee,
         ])->layout('layouts.employee', ['title' => 'My Profile']);
     }
 }

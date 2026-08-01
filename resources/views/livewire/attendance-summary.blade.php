@@ -444,7 +444,6 @@
                                                     Not Marked
                                                 </span>
                                             @else
-                                                @php
                                                     $statusStyles = [
                                                         'present'  => 'bg-green-100 text-green-700',
                                                         'absent'   => 'bg-red-100 text-red-700',

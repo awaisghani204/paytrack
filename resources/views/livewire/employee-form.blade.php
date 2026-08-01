@@ -19,26 +19,23 @@
                 <div class="rounded-xl border border-gray-200 bg-gray-50/60 p-4">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex items-center gap-3">
-                            <img id="employee-photo-preview" src="" alt="Preview" class="hidden h-14 w-14 rounded-full object-cover ring-2 ring-white shadow-sm" />
-                            <div id="employee-photo-fallback">
+                            <img id="employee-photo-preview" src="{{ $profilePhotoCropped ?: '' }}" alt="Preview" class="{{ $profilePhotoCropped ? '' : 'hidden' }} h-14 w-14 rounded-full object-cover ring-2 ring-navy/20 shadow-sm" />
+                            <div id="employee-photo-fallback" class="{{ $profilePhotoCropped ? 'hidden' : '' }}">
                                 <x-ui.avatar :name="$fullName ?: 'New Employee'" class="h-14 w-14" />
                             </div>
                             <div>
                                 <p class="text-sm font-semibold text-gray-900">Profile Picture</p>
-                                <p class="text-xs text-gray-500">Upload a clear headshot to identify this employee quickly.</p>
+                                <p class="text-xs text-gray-500">Crop and adjust your headshot photo before saving.</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
                             <input type="hidden" id="employeeProfilePhotoCropped" wire:model="profilePhotoCropped" />
-                            <input type="file" id="employeeProfilePhotoFile" accept="image/*" class="hidden" onchange="window.employeePhotoCropper && window.employeePhotoCropper.openFile(this.files[0]); this.value='';" />
-                            <button type="button" onclick="document.getElementById('employeeProfilePhotoFile').click();" class="inline-flex items-center justify-center rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-navy hover:text-navy">
-                                Upload
+                            <input type="file" id="employeeProfilePhotoFile" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="window.employeePhotoCropper && window.employeePhotoCropper.openFile(this.files[0]); this.value='';" />
+                            <button type="button" onclick="document.getElementById('employeeProfilePhotoFile').click();" class="inline-flex items-center justify-center rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-navy hover:text-navy cursor-pointer">
+                                Upload & Crop
                             </button>
                         </div>
                     </div>
-                    @error('profilePhoto')
-                        <p class="mt-2 text-xs text-red-600">{{ $message }}</p>
-                    @enderror
                     @error('profilePhotoCropped')
                         <p class="mt-2 text-xs text-red-600">{{ $message }}</p>
                     @enderror

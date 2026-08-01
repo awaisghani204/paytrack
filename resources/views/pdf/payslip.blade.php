@@ -255,7 +255,7 @@ $totalDeductions = $deductionsComponents->sum('amount')
                     <span style="font-size: 24px; font-weight: 800; color: #0B3B7E; font-family: 'Inter', sans-serif; letter-spacing: -0.5px; vertical-align: middle;">PayTrack</span>
                 </div>
                 <h2 style="font-size: 18px; font-weight: 700; color: #1E293B; margin: 0 0 4px 0;">{{ $payslip->company->name ?? 'PayTrack Solutions Inc.' }}</h2>
-                <p style="font-size: 13px; color: #64748B; margin: 0;">Contact: {{ $payslip->company->email ?? 'support@paytrack.com' }} | {{ $payslip->company->phone ?? '+1 (555) 000-1234' }}</p>
+                <p style="font-size: 13px; color: #64748B; margin: 0;">Contact: info@devstic.com</p>
             </div>
             <div class="header-right">
                 <h1 style="font-size: 32px; font-weight: 800; color: #0B3B7E; margin: 0 0 12px 0; letter-spacing: 0.5px;">PAYSLIP</h1>
