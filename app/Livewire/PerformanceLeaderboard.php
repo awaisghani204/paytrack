@@ -36,6 +36,8 @@ class PerformanceLeaderboard extends Component
             ]
         );
 
+        \Illuminate\Support\Facades\Cache::forget("perf_score_{$companyId}_{$employeeId}_{$date->year}_{$date->month}");
+
         session()->flash('success', 'HR Quality Rating saved successfully.');
     }
 

@@ -117,13 +117,17 @@ class Dashboard extends Component
             ->where('company_id', $employee->company_id ?? 1)
             ->get();
 
-        $rankedEmployees = $allCompanyEmployees->map(function ($emp) use ($selectedDate, $employee) {
-            $score = \App\Support\PerformanceScorer::forEmployee(
-                $emp->id,
-                $selectedDate->year,
-                $selectedDate->month,
-                $employee->company_id ?? 1
-            );
+        $rankedEmployees = $allCompanyEmployees->map(function ($emp) use ($selectedDate, $employee, $performanceData) {
+            if ($emp->id === $employee->id) {
+                $score = $performanceData;
+            } else {
+                $score = \App\Support\PerformanceScorer::forEmployee(
+                    $emp->id,
+                    $selectedDate->year,
+                    $selectedDate->month,
+                    $employee->company_id ?? 1
+                );
+            }
             return [
                 'id' => $emp->id,
                 'score' => $score['total_score'],

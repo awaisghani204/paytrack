@@ -1,4 +1,4 @@
-<div wire:poll.10s>
+<div wire:poll.visible.30s>
     <div class="divide-y divide-gray-100">
         @forelse($recentActivity as $activity)
             @php
